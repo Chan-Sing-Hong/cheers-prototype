@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>歡聚 Cheers｜小預算，大日子・網頁雛形</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="both">
+  <header class="topbar">
+    <div class="topbar-brand"><b>🎉 歡聚 Cheers</b><span>小預算，大日子・網頁雛形</span></div>
+    <div class="modes" role="group" aria-label="顯示模式">
+      <button type="button" data-mode="both" class="mode-both">並排展示</button>
+      <button type="button" data-mode="consumer">消費者端</button>
+      <button type="button" data-mode="merchant">商家端</button>
+    </div>
+    <button type="button" class="topbar-reset" id="reset">重設示範資料</button>
+  </header>
+
+  <main class="stage">
+    <section class="side" data-side="consumer" aria-label="消費者端">
+      <h2 class="side-label">消費者端<span>找優惠・領取・到店出示</span></h2>
+      <div class="phone"><div class="app" id="consumer"></div></div>
+    </section>
+    <section class="side" data-side="merchant" aria-label="商家端">
+      <h2 class="side-label">商家端<span>上架優惠・看數據・掃碼核銷</span></h2>
+      <div class="phone"><div class="app" id="merchant"></div></div>
+    </section>
+  </main>
+
+  <p class="foot">兩邊共用同一份示範資料（存在這台電腦的瀏覽器）：消費者端領取的號碼，商家端可以核銷；商家送審通過的優惠，消費者端就看得到。</p>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/state.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/consumer.js"></script>
+  <script src="js/merchant.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

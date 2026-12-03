@@ -1,0 +1,23 @@
+'use strict';
+/* ===== 啟動：顯示模式、重設、事件綁定 ===== */
+function renderAll(nav) { renderC(nav); renderM(); }
+
+function setMode(mode) {
+  document.body.dataset.mode = mode;
+  document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  try { sessionStorage.setItem('cheers.mode', mode); } catch (e) { /* 忽略 */ }
+}
+
+document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('要把兩邊的示範資料都恢復成一開始的樣子嗎？')) return;
+  resetAll(); location.reload();
+});
+
+// 窄螢幕預設只顯示消費者端
+setMode(sessionStorage.getItem('cheers.mode') || (window.innerWidth < 860 ? 'consumer' : 'both'));
+// 記住使用者正在操作哪一端，提示訊息就顯示在那一端
+['pointerdown', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const a = e.target.closest && e.target.closest('.app'); if (a) lastSide = a.id; }, true));
+bindConsumer();
+bindMerchant();
+renderAll(true);
