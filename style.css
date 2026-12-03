@@ -472,6 +472,12 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .tabbar button[aria-current="page"]::before { top: 6px; }
 
 /* 關注頁卡片：和首頁一樣用圖片；新上架用角標 */
-.cx-new { position: absolute; top: 8px; left: 8px; background: var(--err); color: var(--on-dark); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.cx-newtag { position: absolute; top: 16px; left: 16px; background: var(--err); color: var(--on-dark); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
 .cx-vis.empty { justify-content: center; align-items: center; }
 .cx-vis.empty .emo { font-size: 40px; line-height: 1; }
+
+/* 兩欄並排的小欄位（卡片大字／價值） */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.pair > * { min-width: 0; }
+.pair .row { gap: 8px; flex-wrap: nowrap; }
+.pair .row .input { min-width: 0; }

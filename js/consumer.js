@@ -283,7 +283,7 @@ function followCard(sid) {
   const d = fresh[0] || ds[0];
   if (!d) return `<div class="cx-card static"><span class="cx-vis empty" aria-hidden="true"><span class="emo">${s.emoji || '🍽'}</span></span><span class="cx-info"><b class="cx-store">${esc(s.name)}</b><span class="cx-cap">目前沒有優惠，有新優惠會通知你</span></span></div>`;
   return `<button type="button" class="cx-card fade" data-act="open" data-id="${d.id}">
-    ${vis(d)}${fresh.length ? '<span class="cx-new">新!</span>' : ''}
+    ${vis(d)}${fresh.length ? '<span class="cx-newtag">新!</span>' : ''}
     <span class="cx-info">${valueOf(d) ? `<span class="cx-tag">${esc(valueOf(d))}</span>` : ''}
       <b class="cx-store" style="margin-top:24px">${esc(s.name)}</b>
       <b class="cx-title">${esc(d.title)}</b>
