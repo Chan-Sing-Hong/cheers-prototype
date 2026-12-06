@@ -9,13 +9,15 @@ function setMode(mode) {
 }
 
 document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+// L01 選擇身份：點身份卡進入該端
+document.querySelectorAll('.lp-card').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.role)));
 document.getElementById('reset').addEventListener('click', () => {
   if (!confirm('要把兩邊的示範資料都恢復成一開始的樣子嗎？')) return;
   resetAll(); location.reload();
 });
 
-// 窄螢幕預設只顯示消費者端
-setMode(sessionStorage.getItem('cheers.mode') || (window.innerWidth < 860 ? 'consumer' : 'both'));
+// 第一次進入先顯示選擇身份
+setMode(sessionStorage.getItem('cheers.mode') || 'landing');
 // 記住使用者正在操作哪一端，提示訊息就顯示在那一端
 ['pointerdown', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const a = e.target.closest && e.target.closest('.app'); if (a) lastSide = a.id; }, true));
 bindConsumer();

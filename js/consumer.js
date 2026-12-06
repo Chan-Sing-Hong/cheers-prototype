@@ -447,6 +447,7 @@ function cMe() {
     <section class="cx-gcard"><h2 class="h2">可兌換獎勵</h2><span>示例：滿 100 P 換限定小禮</span><button type="button" class="link" data-act="redeemInfo" style="align-self:flex-start">查看兌換資格 →</button></section>
     <button type="button" class="cx-row" data-act="goLink"><span>📍 常去店家連動</span><span class="cap">›</span></button>
     <button type="button" class="btn cx-btn-l" data-act="login">登入 / 帳號與 Google 連動</button>
+    <button type="button" class="btn secondary" data-act="switchRole">切換身份</button>
   </div>`;
 }
 
@@ -636,6 +637,7 @@ const C_ACT = {
   // 我的
   redeemInfo: () => { C.sheet = { k: 'info', title: '兌換資格', body: S.points >= 100 ? `你有 ${S.points} P，可以兌換 1 份限定小禮（示範，實際依平台公告）。` : `還差 ${100 - S.points} P 才能兌換。` }; renderC(); },
   goLink: () => cGo('link'),
+  switchRole: () => setMode('landing'),
   login: () => { C.sheet = { k: 'info', title: '登入與 Google 連動', body: '示範版不需要登入，資料只存在這台電腦的瀏覽器。正式版會提供 Google 帳號登入。' }; renderC(); },
   authInfo: () => { C.sheet = { k: 'info', title: '可用的授權方式', body: '1. Google 帳號登入後，授權讀取「已儲存的地點」。<br>2. 只讀取店名與位置，不讀取行車紀錄。<br>3. 隨時可以在設定取消授權。<br><br>此為功能概念，尚未串接。' }; renderC(); },
   importG: () => toast('概念示範：尚未串接 Google Maps，請先手動新增'),

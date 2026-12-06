@@ -402,6 +402,7 @@ function mMe() {
     </div>
     <button type="button" class="btn secondary" data-act="editStore">✎ 編輯店家資料</button>
     <section class="stack">
+      <button type="button" class="btn secondary" data-act="switchRole">切換身份</button>
       <button type="button" class="btn secondary" data-act="logout">登出</button>
     </section>
   </div>`;
@@ -531,6 +532,7 @@ const M_ACT = {
   },
   sheet: (id) => { M.sheet = { k: id }; renderM(); },
   login: () => { M.authed = true; mTab('stats'); toast(`已登入：${myStore().name}`); },
+  switchRole: () => setMode('landing'),
   logout: () => { M.authed = false; M.stack = [{ p: 'landing' }]; renderM(true); },
   toLanding: () => { if (M.authed) mGo('landing'); else { M.stack = [{ p: 'landing' }]; renderM(true); } },
   regStart: () => startStoreForm('reg'),
