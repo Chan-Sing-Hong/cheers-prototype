@@ -313,7 +313,10 @@ function cNotifs() {
 }
 
 /* ---------- C06 慶祝行事曆 ---------- */
-const plansOn = (date) => S.plans.filter((p) => p.date === date);
+// 同一天的行程一律依時間排序（行事曆與計算機共用）
+const plansOn = (date) => S.plans.filter((p) => p.date === date).sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+// 調整順序＝交換兩個行程的時間，順序與時間永遠一致
+const swapTime = (a, b) => { [a.time, b.time] = [b.time, a.time]; };
 function defaultCalDate() { return C.calDate || S.plans.map((p) => p.date).filter((x) => x >= today()).sort()[0] || today(); }
 function planTitle(p) { if (!p.dealId) return esc(p.title || '自訂行程'); const d = dealOf(p.dealId); return `<span class="nw">${esc(storeOf(d.store).name)}・</span><span class="nw">${esc(d.title)}</span>`; }
 function planWarn(p) {
@@ -343,7 +346,7 @@ function cPlan() {
     <h2 class="cx-h2">${md(date)} 星期${DOW[dObj.getDay()]}・${items.length ? '已安排' : '還沒安排'}</h2>
     ${items.length ? `<div class="stack" id="plan-list">${items.map((p, i) => `
       <div class="cx-pitem" draggable="true" data-pid="${p.id}">
-        <span class="cx-handle" tabindex="0" role="button" aria-label="${esc(p.time)} 行程，按上下鍵調整順序" title="拖曳調整順序">⠿</span>
+        <span class="cx-handle" tabindex="0" role="button" aria-label="${esc(p.time)} 行程，按上下鍵與相鄰行程對調時間" title="拖曳到另一個行程上，對調兩者的時間">⠿</span>
         <div class="body"><b>${esc(p.time)}  ${planTitle(p)}</b>
         <span class="cx-cap">${p.dealId ? `優惠 ${esc(shortOf(dealOf(p.dealId)))}` : '自訂行程'}｜預計 ${p.people} 人</span>${planWarn(p)}</div>
         <button type="button" class="icon-btn" data-act="pDel" data-id="${p.id}" aria-label="刪除 ${esc(p.time)} 行程">✕</button>
@@ -377,12 +380,16 @@ function cCalc() {
       <div class="row" style="gap:8px"><b class="cx-big">NT$</b><input id="budget" class="cx-budget" type="number" inputmode="numeric" min="0" step="100" data-cbind="budget" value="${S.budget}"></div>
       <span class="s">已規劃 ${c.items.length} 個活動・${c.people} 位同行</span></section>
     ${c.items.length ? c.items.map(({ p, d }) => {
-      if (!d) return `<div class="cx-pitem"><b><span aria-hidden="true">⋮⋮</span>  ${esc(p.time)}  ${esc(p.title || '自訂行程')}</b><span class="cx-cap">不計入優惠</span></div>`;
+      if (!d) return `<div class="cx-calc"><div class="cc-row"><b>${esc(p.time)}　${esc(p.title || '自訂行程')}</b><span class="cx-cap">不計入優惠</span></div></div>`;
       const r = priceOf({ ...d, price: p.price || d.price }, p.people);
       const price = `<input class="cx-price" type="number" inputmode="numeric" min="0" step="10" data-cbind="price:${p.id}" value="${r.orig}" aria-label="${esc(storeOf(d.store).name)} 預估原價">`;
-      return `<div class="cx-pitem"><b><span aria-hidden="true">⋮⋮</span>  ${esc(p.time)}  ${esc(storeOf(d.store).name)}</b>
-        ${d.mode === '送' ? `<span class="cx-cap">主餐 NT$${price} + 贈品示例價值 NT$${r.giftValue}</span><span class="cx-cap">贈品價值 ≠ 現金折抵</span>`
-          : `<span class="cx-cap">原價 NT$${price}　優惠 NT$<b id="pay-${p.id}">${fmt(r.pay)}</b></span><b>預估省下 NT$<span id="save-${p.id}">${fmt(r.save)}</span></b>`}</div>`;
+      // 計算機卡片：時間＋店名／金額輸入／結果，各佔一行（不沿用行程頁的拖曳三欄排版）
+      return `<div class="cx-calc"><b>${esc(p.time)}　${esc(storeOf(d.store).name)}</b>
+        ${d.mode === '送'
+          ? `<div class="cc-row"><span class="cc-in">主餐 NT$ ${price}</span><span class="cx-cap">＋ 贈品約 NT$${r.giftValue}</span></div>
+             <span class="cx-cap">贈品不算現金折抵，不計入現省金額。</span>`
+          : `<div class="cc-row"><span class="cc-in">原價 NT$ ${price}</span><span class="cx-cap">優惠後 NT$<b id="pay-${p.id}">${fmt(r.pay)}</b></span></div>
+             <div class="cc-row end"><b>預估省下 NT$<span id="save-${p.id}">${fmt(r.save)}</span></b></div>`}</div>`;
     }).join('') : emptyBox('🧮', '這天還沒有行程', '先到行事曆安排，或從探索加入優惠')}
     <section class="cx-gcard" id="calc-sum" aria-live="polite">${calcSummary(date)}</section>
     <p class="cx-cap">金額是預估：原價可以點數字修改，實際以店家結帳為準。</p>
@@ -590,9 +597,8 @@ const C_ACT = {
   calMonth: (v) => { const [y, m] = C.calMonth.split('-').map(Number); const d = new Date(y, m - 1 + +v, 1); C.calMonth = isoOf(d).slice(0, 7); renderC(); },
   pMove: (arg) => {
     const [id, dir] = arg.split(':'); const p = S.plans.find((x) => x.id === id);
-    const same = S.plans.filter((x) => x.date === p.date); const i = same.indexOf(p); const other = same[i + +dir]; if (!other) return;
-    const a = S.plans.indexOf(p), b = S.plans.indexOf(other); [S.plans[a], S.plans[b]] = [S.plans[b], S.plans[a]];
-    save(); renderC();
+    const same = plansOn(p.date); const other = same[same.indexOf(p) + +dir]; if (!other) return;
+    swapTime(p, other); save(); renderC(); toast(`已對調 ${other.time} 和 ${p.time} 的行程`);
   },
   pDel: (id) => {
     const i = S.plans.findIndex((x) => x.id === id); const [p] = S.plans.splice(i, 1); save(); renderC();
@@ -687,9 +693,8 @@ function bindConsumer() {
   el.addEventListener('drop', (e) => {
     const it = e.target.closest('[data-pid]'); if (!C.drag || !it || it.dataset.pid === C.drag) return;
     e.preventDefault();
-    const from = S.plans.findIndex((x) => x.id === C.drag); const [p] = S.plans.splice(from, 1);
-    S.plans.splice(S.plans.findIndex((x) => x.id === it.dataset.pid), 0, p);
-    C.drag = null; save(); renderC();
+    const p = S.plans.find((x) => x.id === C.drag); const other = S.plans.find((x) => x.id === it.dataset.pid);
+    swapTime(p, other); C.drag = null; save(); renderC(); toast(`已對調 ${other.time} 和 ${p.time} 的行程`);
   });
   el.addEventListener('dragend', () => { C.drag = null; el.querySelectorAll('.dragging').forEach((x) => x.classList.remove('dragging')); });
 }

@@ -518,6 +518,12 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .cx-pitem { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 8px; padding: 12px 8px 12px 4px; }
 .cx-pitem .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 8px; }
 .cx-pitem .body > b { font-size: 15px; white-space: pre-wrap; }
+/* 省錢計算機的行程卡片 */
+.cx-calc { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cx-calc > b { font-size: 15px; }
+.cc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cc-row.end { justify-content: flex-end; }
+.cc-in { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); white-space: nowrap; }
 .cx-handle { width: 32px; min-height: 44px; align-self: stretch; display: grid; place-items: center; font-size: 20px; color: var(--text-2); cursor: grab; border-radius: var(--r-ctl); }
 .cx-handle:hover { background: var(--canvas); }
 
