@@ -81,6 +81,14 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
   .phone { width: 100%; height: calc(100dvh - 65px); border: 0; border-radius: 0; box-shadow: none; }
   .foot { display: none; }
   .topbar-brand span { display: none; }
+  /* 頂部列擠成一行：品牌｜身份切換｜重設 */
+  .topbar { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
+  .topbar-brand { min-width: 0; }
+  .topbar-brand b { font-size: 15px; white-space: nowrap; }
+  .modes button { padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  .topbar-reset { width: 44px; padding: 0; font-size: 18px; white-space: nowrap; }
+  .hide-sm { display: none; }
+  .phone { height: calc(100dvh - 61px); }
 }
 
 /* ===== App 骨架 ===== */
@@ -206,10 +214,32 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 
 .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .type-card { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--text-2); font-size: 13px; text-align: left; }
-.type-card .ti { font-size: 22px; line-height: 1; }
+.type-card .ti { width: 36px; height: 36px; flex-shrink: 0; }
+.type-ico { width: 1.4em; height: 1.4em; vertical-align: -0.3em; }
 .type-card[aria-pressed="true"] { background: var(--hl); border-color: var(--hl); color: var(--text); font-weight: 700; }
 .type-grid[aria-invalid="true"] .type-card { border-color: var(--err); }
-.actions.two-btn { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* 表單分區卡片＋底部固定按鈕 */
+.form-page { padding-bottom: 0; }
+.fsec { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.fsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: -4px; }
+.fsec-t { margin: 0; font-size: 15px; font-weight: 700; }
+.fsec .input, .fsec .textarea, .fsec .pill, .fsec .seg { background: var(--canvas); }
+.fsec .seg { border: 1px solid var(--line); }
+.fsec .pills { flex-wrap: wrap; }
+.fsec .type-card { background: var(--canvas); }
+.fsec .type-card[aria-pressed="true"] { background: var(--hl); }
+.affix { position: relative; }
+.affix > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-2); pointer-events: none; }
+.affix > .input { padding-left: 48px; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dates label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dates .input { padding: 0 8px; }
+.limit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
+.pv-detail { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.demo-note { margin: 0; text-align: center; }
+.form-foot { position: sticky; bottom: 0; z-index: 5; margin: 0 -24px; padding: 12px 24px 16px; background: var(--canvas); border-top: 1px solid var(--border); box-shadow: 0 -4px 12px var(--shadow-sm); }
+.two-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* ===== 數據卡與長條圖 ===== */
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
