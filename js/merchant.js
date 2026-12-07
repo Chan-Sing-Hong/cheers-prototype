@@ -296,7 +296,7 @@ function mFormCond() {
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用限制', `
       <div class="pills" role="group" aria-label="使用限制">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
-        ${custom.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
+        ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
       <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂限制，例如：不可併用" aria-label="自訂限制"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
