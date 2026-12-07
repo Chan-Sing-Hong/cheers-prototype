@@ -439,6 +439,10 @@ button.tip { min-height: 44px; width: 100%; text-align: left; }
 .cx-member .barcode { height: 30px; background: repeating-linear-gradient(90deg, var(--surface) 0 3px, transparent 3px 6px, var(--surface) 6px 7px, transparent 7px 11px); }
 .cx-info > .cx-cap.b { padding-right: 0; max-width: calc(100% - 132px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; min-height: 22px; }
 .cx-info > .cx-cap.b:only-of-type, .cx-card:not(:has(.cx-tag)) .cx-cap.b { max-width: 100%; }
+/* 卡片頂部：類型＋價值標籤同一行，空間不夠時標籤換行，不再蓋掉類型文字 */
+.cx-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 22px; }
+.cx-top > .cx-cap.b { max-width: none; padding-right: 0; white-space: nowrap; font-size: 11px; }
+.cx-top > .cx-tag { position: static; flex-shrink: 0; }
 .cx-vis.big b.long { font-size: 18px; }
 .cx-member .barcode { display: block; width: 100%; }
 

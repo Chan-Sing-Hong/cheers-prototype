@@ -84,8 +84,7 @@ function dCard(d, asPreview) {
   return `<${tag} ${preview ? '' : 'type="button" data-act="open"'} class="cx-card fade ${preview ? 'static' : ''}" data-id="${d.id}">
     ${vis(d)}
     <span class="cx-info">
-      <span class="cx-cap b">${TYPE_CAP[d.type] || esc(d.type)}</span>
-      ${valueOf(d) ? `<span class="cx-tag">${esc(valueOf(d))}</span>` : ''}
+      <span class="cx-top"><span class="cx-cap b">${TYPE_CAP[d.type] || esc(d.type)}</span>${valueOf(d) ? `<span class="cx-tag">${esc(valueOf(d))}</span>` : ''}</span>
       <b class="cx-store">${esc(s.name)}</b>
       <b class="cx-title">${esc(d.title)}</b>
       <span class="cx-cap">${esc(bottomLine(d))}</span>
