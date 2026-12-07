@@ -55,7 +55,7 @@ function mLanding() {
     <div class="row between"><b>🎉 小預算，大生日！ <span class="cap">商家版</span></b>
       ${M.authed ? backBtn('‹ 回到我的') : '<button type="button" class="link" data-act="login">登入</button>'}</div>
     <div class="cover" style="height:200px;background-image:url('assets/hotpot.png')">
-      <div class="cover-txt"><b>讓壽星、情侶、家庭<br>選在你的店慶祝</b><span>免費加入・發布即上架</span></div>
+      <div class="cover-txt"><b>讓壽星、情侶、家庭<br>選在你的店慶祝</b></div>
     </div>
     <button type="button" class="btn" data-act="regStart">免費加入，開始上架優惠</button>
     ${M.authed ? '' : '<button type="button" class="link" data-act="login" style="align-self:center">已經是合作店家？登入 ›</button>'}
@@ -63,7 +63,7 @@ function mLanding() {
       ${benefits.map(([i, t, s]) => `<div class="card" style="flex-direction:row;align-items:center;gap:16px"><span style="font-size:23px" aria-hidden="true">${i}</span><span class="stack" style="gap:2px"><b>${t}</b><span class="cap">${s}</span></span></div>`).join('')}
     </section>
     <section class="stack" aria-label="怎麼開始"><h2 class="h2">三步驟開始</h2>
-      <div class="howto"><div><b>1 填店家資料</b><span>約 3 分鐘</span></div><div><b>2 上架優惠</b><span>發布即上架</span></div><div><b>3 到店核銷</b><span>手機掃碼</span></div></div>
+      <div class="howto"><div><b>1 填店家資料</b><span>約 3 分鐘</span></div><div><b>2 上架優惠</b><span>審核通過就上架</span></div><div><b>3 到店核銷</b><span>手機掃碼</span></div></div>
     </section>
     <div class="tip">💡 目前<b>免費</b>使用，不用綁信用卡。</div>
     <button type="button" class="btn" data-act="regStart">免費加入</button>
