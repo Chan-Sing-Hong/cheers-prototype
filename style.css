@@ -213,10 +213,14 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .stepper li.done > button:hover { background: var(--warn-soft); }
 
 .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.type-card { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--text-2); font-size: 13px; text-align: left; }
-.type-card .ti { width: 36px; height: 36px; flex-shrink: 0; }
-.type-ico { width: 1.4em; height: 1.4em; vertical-align: -0.3em; }
-.type-card[aria-pressed="true"] { background: var(--hl); border-color: var(--hl); color: var(--text); font-weight: 700; }
+/* 活動類型：照片卡片（照片在上、名稱在下，選取時黃框＋黃底名稱） */
+.type-card { position: relative; display: flex; flex-direction: column; padding: 0; border: 2px solid var(--border); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font-size: 13px; text-align: left; overflow: hidden; }
+.type-card .ti { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.type-card .tl { display: block; padding: 8px 12px; min-height: 40px; }
+.type-card[aria-pressed="true"] { border-color: var(--hl); box-shadow: 0 2px 8px var(--shadow-sm); }
+.type-card[aria-pressed="true"] .tl { background: var(--hl); font-weight: 700; }
+.type-card[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--hl); color: var(--text); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.type-ico { width: 1.6em; height: 1.6em; border-radius: 6px; object-fit: cover; vertical-align: -0.4em; margin-right: 4px; }
 .type-grid[aria-invalid="true"] .type-card { border-color: var(--err); }
 
 /* 表單分區卡片＋底部固定按鈕 */
@@ -227,8 +231,6 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .fsec .input, .fsec .textarea, .fsec .pill, .fsec .seg { background: var(--canvas); }
 .fsec .seg { border: 1px solid var(--line); }
 .fsec .pills { flex-wrap: wrap; }
-.fsec .type-card { background: var(--canvas); }
-.fsec .type-card[aria-pressed="true"] { background: var(--hl); }
 .affix { position: relative; }
 .affix > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-2); pointer-events: none; }
 .affix > .input { padding-left: 48px; }

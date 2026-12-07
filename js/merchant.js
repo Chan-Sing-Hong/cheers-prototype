@@ -266,7 +266,7 @@ function mForm() {
   const d = M.draft;
   return `<div class="page form-page">
     ${formHead(1)}
-    ${sec('活動類型', `<div class="type-grid" id="f-type" tabindex="-1" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="type-card" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${typeImg(i, 'ti')}${t}優惠</button>`).join('')}</div>${ferr('type')}`)}
+    ${sec('活動類型', `<div class="type-grid" id="f-type" tabindex="-1" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="type-card" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${typeImg(i, 'ti')}<span class="tl">${t}優惠</span></button>`).join('')}</div>${ferr('type')}`)}
     ${sec('活動資訊', `
       <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span class="help">選了類型會自動帶入，可以再改。</span></div>
       <div class="field"><span class="label">適用對象</span>
@@ -282,7 +282,7 @@ function mFormCond() {
   return `<div class="page form-page">
     ${formHead(2)}
     ${sec('優惠內容', `
-      <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">🎁 送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">🏷 折扣・減免</button></div>
+      <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
       <div class="pair">
         <div class="field"><label for="f-short">卡片大字（選填）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(d.gift ? shortOf({ ...d, short: '' }) : (d.mode === '送' ? '送甜點' : '折300'))}"></div>
