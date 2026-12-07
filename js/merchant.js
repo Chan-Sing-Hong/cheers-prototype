@@ -150,7 +150,7 @@ function mDetail() {
     ${topnav(backBtn(), m.title)}
     <p class="sub">${esc(m.desc)}</p>
     <button type="button" class="pill" data-act="sheet" data-id="dealFilter" aria-haspopup="dialog" style="align-self:flex-start">篩選：${esc(dealLabel())} ▾</button>
-    <div class="pills scroll" role="group" aria-label="指標">${METRICS.map((x) => `<button type="button" class="pill" data-act="dMetric" data-id="${x.k}" aria-pressed="${x.k === m.k}">${x.label}</button>`).join('')}</div>
+    <div class="pills fit" role="group" aria-label="指標">${METRICS.map((x) => `<button type="button" class="pill" data-act="dMetric" data-id="${x.k}" aria-pressed="${x.k === m.k}">${x.label}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="期間"><button type="button" data-act="dPeriod" data-id="day" aria-pressed="${daily}">每日</button><button type="button" data-act="dPeriod" data-id="month" aria-pressed="${!daily}">每月</button></div>
     <div><span class="cap">${daily ? '今天' : '這個月到今天'}</span><div><span class="num">${fmt(last)}</span> <span class="cap">${m.unit}</span></div></div>
     ${barChart({ labels, values, unit: m.unit, caption: daily ? `最近 14 天每日${m.title}` : `最近 6 個月每月${m.title}`, showIdx: daily ? [1, 4, 7, 10, 13] : null })}
@@ -198,7 +198,7 @@ function mDeals() {
   const list = all.filter((d) => tab[2](statusOf(d)));
   return `<div class="page">${cover(myStore())}
     <div class="row between"><h1 class="h1">優惠活動</h1><button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button></div>
-    <div class="pills scroll" role="group" aria-label="活動狀態">${TABS.map(([k, label, fn]) => `<button type="button" class="pill" data-act="listTab" data-id="${k}" aria-pressed="${k === M.listTab}">${label} ${all.filter((d) => fn(statusOf(d))).length}</button>`).join('')}</div>
+    <div class="pills fit" role="group" aria-label="活動狀態">${TABS.map(([k, label, fn]) => `<button type="button" class="pill" data-act="listTab" data-id="${k}" aria-pressed="${k === M.listTab}">${label} ${all.filter((d) => fn(statusOf(d))).length}</button>`).join('')}</div>
     ${list.length ? list.map(dealCard).join('') : `<div class="empty"><span class="ico" aria-hidden="true">🗂</span><b>沒有${tab[1]}的優惠</b>${M.listTab === 'live' ? '<button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button>' : ''}</div>`}
   </div>`;
 }

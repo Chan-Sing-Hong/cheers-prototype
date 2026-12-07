@@ -136,6 +136,9 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 /* 膠囊（分頁、條件、篩選） */
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pills.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px; padding: 0 24px; scrollbar-width: none; }
+/* 少量固定選項（活動狀態、指標）：平均分欄、全部看得到，不必橫向捲動 */
+.pills.fit { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.pills.fit .pill { justify-content: center; padding: 0 4px; }
 .pill { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 .pill[aria-pressed="true"], .pill.on { background: var(--hl); color: var(--text); font-weight: 700; }
 .pill .count { font-size: 12px; }
