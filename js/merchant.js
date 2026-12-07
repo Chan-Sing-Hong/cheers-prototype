@@ -23,7 +23,7 @@ function renderM(nav) {
   const prevScroll = el.querySelector('.view')?.scrollTop || 0;
   const t = mTop();
   const pages = {
-    landing: mLanding, stats: mStats, detail: mDetail, deals: mDeals, form: mForm, preview: mPreview, submitted: mSubmitted,
+    landing: mLanding, stats: mStats, detail: mDetail, deals: mDeals, form: mForm, formCond: mFormCond, preview: mPreview, submitted: mSubmitted,
     redeem: mRedeem, me: mMe, storeEdit: () => mStoreForm('edit'), reg1: () => mStoreForm('reg1'), reg2: mReg2, regDone: mRegDone,
   };
   const root = M.stack[0].p;
@@ -216,65 +216,98 @@ function openForm(id, copy) {
   mGo('form');
 }
 
-function validateDraft() {
+// 三步驟：1 選擇活動類型 → 2 設定優惠條件 → 3 預覽並發布
+const STEP_NAMES = ['選擇活動類型', '設定優惠條件', '預覽並發布'];
+const STEP_PAGES = ['form', 'formCond', 'preview'];
+function stepper(cur) {
+  return `<ol class="stepper" aria-label="上架步驟，目前第 ${cur} 步，共 3 步">${STEP_NAMES.map((n, i) => {
+    const k = i + 1; const st = k < cur ? 'done' : k === cur ? 'on' : 'todo';
+    const inner = `<span class="sn">STEP 0${k}${k < cur ? ' ✓' : ''}</span><b>${n}</b>`;
+    return `<li class="${st}" ${k === cur ? 'aria-current="step"' : ''}>${k < cur ? `<button type="button" data-act="stepTo" data-id="${k}" aria-label="回到步驟 ${k}：${n}">${inner}</button>` : `<div>${inner}</div>`}</li>`;
+  }).join('')}</ol>`;
+}
+
+function validateDraft(step) {
   const d = M.draft; const e = {};
-  if (!d.title.trim()) e.title = '請填活動名稱';
-  if (!d.type) e.type = '請選一個節日類型';
-  if (!d.from || !d.to) e.date = '請選開始和結束日期';
-  else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
-  else if (d.to < today()) e.date = '結束日期已經過了';
-  if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
-  if (d.limit != null && !(+d.limit >= 1 && Number.isInteger(+d.limit))) e.limit = '請填 1 以上的整數';
-  else if (d.limit != null && claimedOf(dealOf(d.id)) > +d.limit) e.limit = `已經有 ${claimedOf(dealOf(d.id))} 份被領走，數量不能少於這個數字`;
+  if (step !== 2) {
+    if (!d.type) e.type = '請選一個活動類型';
+    if (!d.title.trim()) e.title = '請填活動名稱';
+  }
+  if (step !== 1) {
+    if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
+    if (d.minSpend !== '' && d.minSpend != null && !(+d.minSpend >= 0 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 0 以上的整數，或留空';
+    if (!d.from || !d.to) e.date = '請選開始和結束日期';
+    else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
+    else if (d.to < today()) e.date = '結束日期已經過了';
+    if (d.limit != null && !(+d.limit >= 1 && Number.isInteger(+d.limit))) e.limit = '請填 1 以上的整數';
+    else if (d.limit != null && claimedOf(dealOf(d.id)) > +d.limit) e.limit = `已經有 ${claimedOf(dealOf(d.id))} 份被領走，數量不能少於這個數字`;
+  }
   M.errors = e;
   return Object.keys(e).length === 0;
 }
-const FIELD_ID = { title: 'f-title', type: 'f-type', date: 'f-from', gift: 'f-gift', limit: 'f-limit' };
+const FIELD_ID = { title: 'f-title', type: 'f-type', date: 'f-from', gift: 'f-gift', limit: 'f-limit', minSpend: 'f-min' };
 
-function mForm() {
+function formHead(cur) {
   const d = M.draft; const errs = Object.entries(M.errors);
-  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c));
+  const left = cur === 1 ? '<button type="button" class="link" data-act="formExit">✕ 離開</button>' : backBtn('‹ 上一步');
+  return `${topnav(left, dealOf(d.id) && dealOf(d.id).status !== 'draft' ? '修改優惠' : '新增優惠', isLiveEdit() ? undefined : '<button type="button" class="link" data-act="saveDraft">存草稿</button>')}
+    ${stepper(cur)}
+    ${cur === 1 && isLiveEdit() ? '<div class="tip">這個優惠正在上架中，儲存後消費者端會立刻更新；已領取的優惠碼仍然有效。</div>' : ''}
+    ${errs.length ? `<div class="errbox" role="alert" tabindex="-1"><div class="t">有 ${errs.length} 個地方要修改</div>${errs.map(([k, v]) => `<button type="button" class="link" data-act="focusField" data-id="${FIELD_ID[k]}" style="display:block;min-height:44px">• ${esc(v)}</button>`).join('')}</div>` : ''}`;
+}
+
+/* STEP 01 選擇活動類型：類型・名稱・對象 */
+function mForm() {
+  const d = M.draft;
   return `<div class="page">
-    ${topnav('<button type="button" class="link" data-act="formExit">✕ 離開</button>', dealOf(d.id) && dealOf(d.id).status !== 'draft' ? '修改優惠' : '新增優惠', isLiveEdit() ? undefined : '<button type="button" class="link" data-act="saveDraft">存草稿</button>')}
-    ${isLiveEdit() ? '<div class="tip">這個優惠正在上架中，儲存後消費者端會立刻更新；已領取的優惠碼仍然有效。</div>' : ''}
-    <div class="steps"><span class="cap">步驟 1 / 2・填寫內容</span><div class="sbars"><i class="on"></i><i></i></div></div>
-    ${errs.length ? `<div class="errbox" role="alert"><div class="t">有 ${errs.length} 個地方要修改</div>${errs.map(([k, v]) => `<button type="button" class="link" data-act="focusField" data-id="${FIELD_ID[k]}" style="display:block;min-height:44px">• ${esc(v)}</button>`).join('')}</div>` : ''}
-    <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：生日優惠" ${inv('title')}>${ferr('title')}</div>
-    <div class="field" id="f-type" tabindex="-1"><span class="label">節日類型</span>
-      <div class="pills" role="group" aria-label="節日類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>
+    ${formHead(1)}
+    <div class="field" id="f-type" tabindex="-1"><span class="label">活動類型</span>
+      <div class="type-grid" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="type-card" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}"><span class="ti" aria-hidden="true">${i}</span>${t}優惠</button>`).join('')}</div>${ferr('type')}</div>
+    <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span class="cap">選了類型會自動帶入，可以再改。</span></div>
     <div class="field"><span class="label">適用對象</span>
       <div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div></div>
-    <div class="field"><span class="label">活動期間</span>
-      <div class="two"><input id="f-from" type="date" class="input" aria-label="開始日期" data-mbind="d:from" value="${d.from}" ${inv('date')}><span>～</span><input type="date" class="input" aria-label="結束日期" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></div>${ferr('date')}</div>
-    <div class="field"><span class="label">使用條件（可複選）</span>
-      <div class="pills" role="group" aria-label="使用條件">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
-        ${custom.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
-      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂條件，例如：限平日晚餐" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">加入</button></div></div>
-    <div class="field"><span class="label">數量</span>
-      <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
-      ${d.limit != null ? `<div class="row"><input id="f-limit" class="input" style="width:120px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit)}" placeholder="500" ${inv('limit')}><span>份</span></div>${ferr('limit')}` : ''}</div>
+    <button type="button" class="btn" data-act="toStep" data-id="2">下一步：設定優惠條件</button>
+  </div>`;
+}
+
+/* STEP 02 設定優惠條件：內容・最低消費・期間・限制・數量 */
+function mFormCond() {
+  const d = M.draft;
+  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c));
+  return `<div class="page">
+    ${formHead(2)}
     <div class="field"><span class="label">優惠內容</span>
       <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="row">${d.mode === '送' ? '<b>送</b>' : ''}<input id="f-gift" class="input grow" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '手工甜點一份' : '聖誕雙人套餐折 300 元'}" aria-label="優惠內容" ${inv('gift')}></div>${ferr('gift')}
       <div class="pair"><div class="field"><label for="f-short">卡片大字（選填）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(d.gift ? shortOf({ ...d, short: '' }) : (d.mode === '送' ? '送甜點' : '折300'))}"></div>
       <div class="field"><label for="f-worth">${d.mode === '送' ? '贈品價值約' : '可省約'}（選填）</label><div class="row"><span>NT$</span><input id="f-worth" class="input grow" type="number" inputmode="numeric" min="0" data-mbind="d:worth" value="${esc(d.worth || '')}" placeholder="150"></div></div></div>
       <span class="cap">卡片大字最多 4 個字；價值會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，讓客人比較。</span></div>
-    <div class="field"><label for="f-note">備註（選填）</label><textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：不得與其他優惠併用">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span></div>
-    <button type="button" class="btn" data-act="toPreview">下一步：預覽</button>
+    <div class="field"><label for="f-min">最低消費（選填）</label><div class="row"><span>NT$</span><input id="f-min" class="input grow" type="number" inputmode="numeric" min="0" data-mbind="d:minSpend" value="${esc(d.minSpend ?? '')}" placeholder="500，不限就留空" ${inv('minSpend')}></div>${ferr('minSpend')}</div>
+    <div class="field"><span class="label">使用期間</span>
+      <div class="two"><input id="f-from" type="date" class="input" aria-label="開始日期" data-mbind="d:from" value="${d.from}" ${inv('date')}><span>～</span><input type="date" class="input" aria-label="結束日期" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></div>${ferr('date')}</div>
+    <div class="field"><span class="label">使用限制（可複選）</span>
+      <div class="pills" role="group" aria-label="使用限制">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+        ${custom.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
+      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂限制，例如：不可併用" aria-label="自訂限制"><button type="button" class="btn small secondary" data-act="addCond">加入</button></div></div>
+    <div class="field"><span class="label">數量</span>
+      <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
+      ${d.limit != null ? `<div class="row"><input id="f-limit" class="input" style="width:120px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit)}" placeholder="500" ${inv('limit')}><span>份</span></div>${ferr('limit')}` : ''}</div>
+    <div class="field"><label for="f-note">備註（選填）</label><textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：限平日晚餐">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span></div>
+    <button type="button" class="btn" data-act="toStep" data-id="3">下一步：預覽</button>
   </div>`;
 }
 
+/* STEP 03 預覽並發布：消費者預覽・提醒設定・操作按鈕 */
 function mPreview() {
   const d = M.draft;
-  const pd = { ...d, limit: d.limit != null ? +d.limit : null, worth: +d.worth || 0, short: (d.short || '').trim() };
+  const pd = { ...d, limit: d.limit != null ? +d.limit : null, worth: +d.worth || 0, short: (d.short || '').trim(), minSpend: +d.minSpend || 0 };
   const conds = allConds(pd);
+  const fans = followersOf(MY);
   return `<div class="page">
-    ${topnav(backBtn('‹ 返回修改'), '預覽')}
-    <div class="steps"><span class="cap">步驟 2 / 2・確認後送出</span><div class="sbars"><i class="on"></i><i class="on"></i></div></div>
-    <div class="tip">這是客人在歡聚上看到的樣子</div>
-    <h2 class="h2">搜尋列表裡</h2>
+    ${formHead(3)}
+    <h2 class="h2">消費者預覽</h2>
+    <span class="cap">這是客人在歡聚上看到的樣子</span>
     ${dCard(pd, true)}
-    <h2 class="h2">點進優惠詳情</h2>
     <div class="card">
       <b class="h2">${esc(d.title)}</b>
       <div class="cx-gift">${giftIco(d)} ${esc(giftText(d))}${valueOf(pd) ? `<span class="cx-cap">（${esc(valueOf(pd))}）</span>` : ''}</div>
@@ -282,9 +315,16 @@ function mPreview() {
       <b>使用條件</b>${conds.length ? `<ul class="ul">${conds.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<span class="cap">沒有條件</span>'}
       ${d.note ? `<span class="cap">備註：${esc(d.note)}</span>` : ''}
     </div>
-    <div class="card"><b>送出後</b><span class="cap">示範模式：送出後立即通過審核並上架，消費者端馬上看得到。</span></div>
-    <button type="button" class="btn" data-act="submitDeal">${isLiveEdit() ? '儲存並更新' : '送出並上架'}</button>
-    <button type="button" class="btn secondary" data-act="back">返回修改</button>
+    <h2 class="h2">提醒設定</h2>
+    <div class="card">
+      <label class="check"><input type="checkbox" data-act="dNotify" ${d.notify !== false ? 'checked' : ''}>發布後通知關注者</label>
+      <span class="cap">${fans} 位關注「${esc(myStore().name)}」的客人會收到「新優惠」推播。${isLiveEdit() ? '修改上架中的優惠時，只有勾選才會再通知一次。' : ''}</span>
+    </div>
+    <div class="tip">示範模式：發布後立即通過審核並上架，消費者端馬上看得到。</div>
+    <div class="actions two-btn">
+      ${isLiveEdit() ? '<button type="button" class="btn secondary" data-act="back">返回修改</button>' : '<button type="button" class="btn secondary" data-act="saveDraft">儲存草稿</button>'}
+      <button type="button" class="btn" data-act="submitDeal">${isLiveEdit() ? '儲存並更新' : '確認發布'}</button>
+    </div>
   </div>`;
 }
 
@@ -293,7 +333,7 @@ function mSubmitted() {
   return `<div class="page center">
     <div class="success-ico" aria-hidden="true">✓</div>
     <div><h1 class="h1">${mTop().edit ? '已更新！' : '已通過審核，上架了！'}</h1><p class="sub">「${esc(d.title)}」${mTop().edit ? '的新內容' : ''}現在消費者端就看得到${isUpcoming(d) ? `，${md(d.from)} 起可以使用` : ''}。</p></div>
-    <div class="card" style="width:100%"><div class="progress"><span class="ok-t">✓ 送出 ${hm(d.submittedAt)}</span>›<span class="ok-t">✓ 審核通過</span>›<b class="ok-t">● 上架</b></div><span class="cap">示範模式：送出即自動通過審核</span></div>
+    <div class="card" style="width:100%"><div class="progress"><span class="ok-t">✓ 送出 ${hm(d.submittedAt)}</span>›<span class="ok-t">✓ 審核通過</span>›<b class="ok-t">● 上架</b></div><span class="cap">示範模式：送出即自動通過審核</span>${mTop().notified ? `<span class="cap">🔔 已通知 ${followersOf(MY)} 位關注者</span>` : ''}</div>
     <button type="button" class="btn" style="width:100%" data-act="goLive">查看上架中的優惠</button>
     <button type="button" class="btn secondary" style="width:100%" data-act="tab" data-id="stats">回到總覽</button>
   </div>`;
@@ -302,11 +342,13 @@ function mSubmitted() {
 // 編輯上架中的優惠：已被領走的份數保留，只調整剩餘量
 const claimedOf = (old) => (old && old.limit != null && old.left != null ? old.limit - old.left : 0);
 const leftAfter = (old, limit) => (limit == null ? null : Math.max(0, limit - claimedOf(old)));
+// 示範用：關注人數＝固定基數＋消費者端是否關注這家店
+const followersOf = (sid) => 36 + (S.follows.includes(sid) ? 1 : 0);
 const isLiveEdit = () => { const o = dealOf(M.draft.id); return !!o && statusOf(o) === 'live'; };
 function commitDraft(status) {
   const d = M.draft; const old = dealOf(d.id);
   const limit = d.limit != null && +d.limit >= 1 ? Math.floor(+d.limit) : null;
-  const next = { ...d, title: d.title.trim(), gift: d.gift.trim(), short: (d.short || '').trim(), worth: +d.worth > 0 ? Math.round(+d.worth) : '', limit, left: leftAfter(old, limit), status, base: old ? old.base : blankStats() };
+  const next = { ...d, title: d.title.trim(), gift: d.gift.trim(), minSpend: +d.minSpend > 0 ? Math.round(+d.minSpend) : '', short: (d.short || '').trim(), worth: +d.worth > 0 ? Math.round(+d.worth) : '', limit, left: leftAfter(old, limit), status, base: old ? old.base : blankStats() };
   if (status === 'review') Object.assign(next, { submittedAt: Date.now(), reason: '' });
   if (old) S.deals[S.deals.indexOf(old)] = next; else S.deals.push(next);
   M.dirty = false; save();
@@ -570,7 +612,7 @@ const M_ACT = {
   goLive: () => { M.listTab = 'live'; mTab('deals'); },
 
   // 表單
-  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (!M.draft.title) M.draft.title = `${id}優惠`; renderM(); },
+  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (!M.draft.title.trim()) { M.draft.title = `${id}優惠`; delete M.errors.title; } renderM(); },
   dTarget: (id) => { M.draft.target = id; M.dirty = true; renderM(); },
   dMode: (id) => { M.draft.mode = id; M.dirty = true; renderM(); },
   dCond: (id) => { const c = M.draft.conds; M.draft.conds = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]; M.dirty = true; renderM(); },
@@ -585,11 +627,21 @@ const M_ACT = {
   saveDraft: () => {
     commitDraft('draft'); M.listTab = 'draft'; M.stack = [{ p: 'deals' }]; M.sheet = null; renderAll(true); toast('已存成草稿');
   },
-  toPreview: () => {
-    if (!validateDraft()) { renderM(true); mEl().querySelector('.errbox')?.focus?.(); return; }
-    mGo('preview');
+  toStep: (id) => {
+    if (!validateDraft(+id - 1)) { renderM(true); mEl().querySelector('.errbox')?.focus?.(); return; }
+    M.errors = {}; mGo(STEP_PAGES[+id - 1]);
   },
-  submitDeal: () => { const edit = isLiveEdit(); const d = commitDraft('live'); d.submittedAt = Date.now(); d.reason = ''; save(); M.stack = [{ p: 'deals' }, { p: 'submitted', id: d.id, edit }]; renderAll(true); },
+  stepTo: (id) => {
+    const target = STEP_PAGES[+id - 1];
+    while (M.stack.length > 1 && mTop().p !== target) M.stack.pop();
+    M.errors = {}; renderM(true);
+  },
+  dNotify: () => { M.draft.notify = M.draft.notify === false; M.dirty = true; renderM(); },
+  submitDeal: () => {
+    if (!validateDraft()) { M_ACT.stepTo(M.errors.type || M.errors.title ? 1 : 2); return; }
+    const edit = isLiveEdit(); const d = commitDraft('live'); d.submittedAt = Date.now(); d.reason = ''; save();
+    M.stack = [{ p: 'deals' }, { p: 'submitted', id: d.id, edit, notified: d.notify !== false }]; renderAll(true);
+  },
 
   // 核銷
   rdScan: () => {

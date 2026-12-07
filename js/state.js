@@ -33,7 +33,7 @@ function blankStats(months = [0, 0, 0, 0, 0, 0]) {
   return { today: { view: 0, fav: 0, claim: 0 }, yday: { view: 0, fav: 0, claim: 0, redeem: 0 }, months };
 }
 function D(o) {
-  return Object.assign({ conds: [], worth: '', limit: null, left: null, mode: '送', gift: '', note: '', reason: '', submittedAt: null, target: '所有人', base: blankStats() }, o);
+  return Object.assign({ conds: [], worth: '', minSpend: '', notify: true, limit: null, left: null, mode: '送', gift: '', note: '', reason: '', submittedAt: null, target: '所有人', base: blankStats() }, o);
 }
 
 function seed() {
@@ -122,7 +122,8 @@ const giftIco = (d) => (d.mode === '送' ? '🎁' : '🏷');
 // 優惠價值：商家在表單填寫（選填）；減免沒填時，從「折 300 元」推算
 const worthOf = (d) => +d.worth || (d.mode === '減免' ? +((String(d.gift).match(/折\s*(\d+)\s*元/) || [])[1] || 0) : 0);
 const valueOf = (d) => (worthOf(d) ? `${d.mode === '送' ? '贈品約' : '可省'} NT$${worthOf(d)}` : '');
-const allConds = (d) => [...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
+// 最低消費：條件文字裡已經寫了「滿 NT$…」就不重複加
+const allConds = (d) => [...(+d.minSpend > 0 && !d.conds.some((c) => /滿\s*NT\$/.test(c)) ? [`消費滿 NT$ ${d.minSpend}`] : []), ...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
 
 function log(type, dealId) { S.events.push({ type, dealId, at: Date.now() }); }
 
