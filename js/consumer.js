@@ -443,7 +443,7 @@ function cMe() {
   const open = myClaims().filter((c) => claimState(c) === 'open');
   return `<div class="cx-page">
     ${head('我的會員與點數', '儲存回報紀錄、獎勵與會員條碼')}
-    <section class="cx-member"><b>歡聚 CHEERS CLUB</b><span>Member   DEMO-0001</span><b class="pts">${S.points} P</b>
+    <section class="cx-member"><b>小預算，大生日！ 會員卡</b><span>Member   DEMO-0001</span><b class="pts">${S.points} P</b>
       <span class="s">會員碼（示意，非真實核銷碼）</span><span class="barcode" aria-hidden="true"></span></section>
     <div class="row between"><h2 class="cx-h2">我的優惠碼</h2><button type="button" class="link" data-act="goWallet">全部 ›</button></div>
     ${open.length ? `<div class="list">${open.slice(0, 3).map(codeRow).join('')}</div>` : '<p class="cx-cap">還沒有可使用的優惠碼，在優惠詳情按「領取優惠碼」。</p>'}

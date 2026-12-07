@@ -52,14 +52,14 @@ function mLanding() {
     ['📊', '看得到成效', '多少人看過、領取、真的到店，數字都清楚。'],
   ];
   return `<div class="page">
-    <div class="row between"><b>🎉 歡聚 Cheers <span class="cap">商家版</span></b>
+    <div class="row between"><b>🎉 小預算，大生日！ <span class="cap">商家版</span></b>
       ${M.authed ? backBtn('‹ 回到我的') : '<button type="button" class="link" data-act="login">登入</button>'}</div>
     <div class="cover" style="height:200px;background-image:url('assets/hotpot.png')">
-      <div class="cover-txt"><b>讓壽星、情侶、家庭<br>選在你的店慶祝</b><span>小預算，大生日！</span></div>
+      <div class="cover-txt"><b>讓壽星、情侶、家庭<br>選在你的店慶祝</b><span>免費加入・發布即上架</span></div>
     </div>
     <button type="button" class="btn" data-act="regStart">免費加入，開始上架優惠</button>
     ${M.authed ? '' : '<button type="button" class="link" data-act="login" style="align-self:center">已經是合作店家？登入 ›</button>'}
-    <section class="stack" aria-label="加入的好處"><h2 class="h2">為什麼加入歡聚？</h2>
+    <section class="stack" aria-label="加入的好處"><h2 class="h2">為什麼加入？</h2>
       ${benefits.map(([i, t, s]) => `<div class="card" style="flex-direction:row;align-items:center;gap:16px"><span style="font-size:23px" aria-hidden="true">${i}</span><span class="stack" style="gap:2px"><b>${t}</b><span class="cap">${s}</span></span></div>`).join('')}
     </section>
     <section class="stack" aria-label="怎麼開始"><h2 class="h2">三步驟開始</h2>

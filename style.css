@@ -53,7 +53,7 @@ button:disabled { cursor: not-allowed; }
 .topbar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .topbar-brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; }
 .topbar-brand b { font-size: 18px; }
-.topbar-brand span { font-size: 12px; color: var(--text-2); }
+.topbar-brand > span { font-size: 12px; color: var(--text-2); }
 .modes { display: flex; gap: 4px; padding: 4px; background: var(--canvas); border-radius: var(--r-pill); }
 .modes button { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 13px; color: var(--text-2); }
 .modes button[aria-pressed="true"] { background: var(--hl); color: var(--text); font-weight: 700; }
@@ -80,11 +80,11 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
   .side-label { display: none; }
   .phone { width: 100%; height: calc(100dvh - 65px); border: 0; border-radius: 0; box-shadow: none; }
   .foot { display: none; }
-  .topbar-brand span { display: none; }
+  .topbar-brand > span { display: none; }
   /* 頂部列擠成一行：品牌｜身份切換｜重設 */
   .topbar { flex-wrap: nowrap; gap: 8px; padding: 8px 12px; }
   .topbar-brand { min-width: 0; }
-  .topbar-brand b { font-size: 15px; white-space: nowrap; }
+  .topbar-brand b { font-size: 14px; white-space: nowrap; }
   .modes button { padding: 0 8px; font-size: 12px; white-space: nowrap; }
   .topbar-reset { width: 44px; padding: 0; font-size: 18px; white-space: nowrap; }
   .hide-sm { display: none; }
