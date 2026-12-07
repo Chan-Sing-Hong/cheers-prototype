@@ -548,9 +548,9 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 
 /* ===== L01 選擇身份 ===== */
 .lp { min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px 24px 24px; text-align: center; }
-.lp-brand { display: flex; flex-direction: column; gap: 2px; }
-.lp-brand b { font-size: 16px; }
-.lp-brand span { font-size: 12px; color: var(--text-2); }
+.lp-brand { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.lp-brand b { font-size: 28px; line-height: 1.3; letter-spacing: .02em; }
+.lp-brand span { font-size: 14px; color: var(--text-2); }
 .lp-art { width: 206px; height: auto; margin: 32px 0 40px; }
 .lp-cards { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .lp-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: 0 2px 8px var(--shadow-sm); }
