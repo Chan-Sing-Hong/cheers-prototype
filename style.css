@@ -137,7 +137,7 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pills.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px; padding: 0 24px; scrollbar-width: none; }
 /* 少量固定選項（活動狀態、指標）：平均分欄、全部看得到，不必橫向捲動 */
-.pills.fit { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.pills.fit { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .pills.fit .pill { justify-content: center; padding: 0 4px; }
 .pill { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 .pill[aria-pressed="true"], .pill.on { background: var(--hl); color: var(--text); font-weight: 700; }
@@ -208,8 +208,8 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .stepper li + li::before { content: ""; position: absolute; left: -12px; top: 50%; width: 12px; height: 2px; background: var(--border); }
 .stepper li.done + li::before, .stepper li.on::before { background: var(--hl); }
 .stepper li > div, .stepper li > button { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 64px; text-align: left; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; font: inherit; color: var(--text-2); }
-.stepper .sn { display: block; padding: 4px 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--border); color: var(--text); }
-.stepper b { display: block; padding: 6px 8px 8px; font-size: 12px; line-height: 1.35; }
+.stepper .sn { display: block; padding: 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: var(--border); color: var(--text); }
+.stepper b { display: block; padding: 8px; font-size: 12px; line-height: 1.35; }
 .stepper li.on > div { border-color: var(--hl); color: var(--text); box-shadow: 0 2px 8px var(--shadow-sm); }
 .stepper li.on .sn, .stepper li.done .sn { background: var(--hl); }
 .stepper li.done > button { border-color: var(--hl); color: var(--text); cursor: pointer; }
@@ -218,9 +218,9 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .fsec .seg { border: 1px solid var(--line); } /* 白卡片裡補外框，避免與底色融在一起 */
 
 /* 表單分區卡片＋底部固定按鈕 */
-.form-page { padding-bottom: 0; min-height: 100%; }
+.form-page { padding-bottom: 0; min-height: 100%; gap: 24px; } /* 區塊之間 24 > 區塊內 16 */
 /* 與消費者端 .cx-box 相同：白底、細框、圓角 16 */
-.fsec { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.fsec { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .fsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: -4px; }
 .fsec-t { margin: 0; font-size: 18px; font-weight: 700; }
 /* 表單內的標籤用固定欄寬排列：選取變粗體時不會把其他標籤擠到下一行 */
@@ -512,7 +512,7 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 
 /* 行程卡：左邊拖曳把手、中間內容、右邊刪除 */
 .cx-pitem { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 8px; padding: 12px 8px 12px 4px; }
-.cx-pitem .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 10px; }
+.cx-pitem .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 8px; }
 .cx-pitem .body > b { font-size: 15px; white-space: pre-wrap; }
 .cx-handle { width: 32px; min-height: 44px; align-self: stretch; display: grid; place-items: center; font-size: 20px; color: var(--text-2); cursor: grab; border-radius: var(--r-ctl); }
 .cx-handle:hover { background: var(--canvas); }

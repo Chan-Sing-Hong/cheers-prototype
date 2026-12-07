@@ -156,7 +156,12 @@ function closedDays(hours) {
 // 卡片左邊大字：送甜點 / 85折 / 折300
 function shortOf(d) {
   if (d.short) return d.short;
-  if (d.mode === '送') return '送' + d.gift.replace(/[一二三四五六七八九十\d]+\s*(份|杯|個|片).*/, '').slice(0, 3);
+  if (d.mode === '送') {
+    // 取「送」後面的品名，去掉份量、修飾詞與「與／和」之後的附加品；截不出完整詞（超過 3 字）就用通用字
+    const g = d.gift.split('送').pop().replace(/[一二三四五六七八九十\d]+\s*(份|杯|個|片|盤|瓶).*/, '').split(/[與和及、，,]/)[0]
+      .replace(/^(指定|手工|客製|招牌|精選|特製|免費|限定)+/, '').trim();
+    return g && g.length <= 3 ? `送${g}` : '送好禮';
+  }
   const a = d.gift.match(/(\d+(?:\.\d+)?)\s*折/); if (a) return `${a[1]}折`;
   const b = d.gift.match(/折\s*(\d+)/); if (b) return `折${b[1]}`;
   return '優惠';

@@ -63,7 +63,7 @@ function mLanding() {
       ${benefits.map(([i, t, s]) => `<div class="card" style="flex-direction:row;align-items:center;gap:16px"><span style="font-size:23px" aria-hidden="true">${i}</span><span class="stack" style="gap:2px"><b>${t}</b><span class="cap">${s}</span></span></div>`).join('')}
     </section>
     <section class="stack" aria-label="怎麼開始"><h2 class="h2">三步驟開始</h2>
-      <div class="howto"><div><b>1 填店家資料</b><span>約 3 分鐘</span></div><div><b>2 上架優惠</b><span>送出即上架</span></div><div><b>3 到店核銷</b><span>手機掃碼</span></div></div>
+      <div class="howto"><div><b>1 填店家資料</b><span>約 3 分鐘</span></div><div><b>2 上架優惠</b><span>發布即上架</span></div><div><b>3 到店核銷</b><span>手機掃碼</span></div></div>
     </section>
     <div class="tip">💡 目前<b>免費</b>使用，不用綁信用卡。</div>
     <button type="button" class="btn" data-act="regStart">免費加入</button>
@@ -172,13 +172,13 @@ function dealCard(d) {
     body = `<div class="cap">今天：瀏覽 ${kv(d, 'view', 'today')}・領取 ${kv(d, 'claim', 'today')}・核銷 ${kv(d, 'redeem', 'today')}</div>`;
     actions = `<button type="button" class="btn small" data-act="editDeal" data-id="${d.id}">✎ 編輯</button><button type="button" class="btn small secondary" data-act="dealStats" data-id="${d.id}">查看數據</button><button type="button" class="btn small secondary danger" data-act="askEnd" data-id="${d.id}">結束活動</button>`;
   } else if (st === 'review') {
-    body = `<div class="progress"><span class="ok-t">✓ 已送出 ${mdhm(d.submittedAt)}</span>›<b class="warn-t">◷ 審核中</b>›<span class="cap">上架</span></div>
+    body = `<div class="progress"><span class="ok-t">✓ 已發布 ${mdhm(d.submittedAt)}</span>›<b class="warn-t">◷ 審核中</b>›<span class="cap">上架</span></div>
       <span class="cap">通常 1 個工作天內完成</span>
       <div class="demo"><span class="cap">示範用：模擬平台審核結果</span><div class="actions" style="margin:0"><button type="button" class="btn small" data-act="approve" data-id="${d.id}">審核通過</button><button type="button" class="btn small secondary" data-act="reject" data-id="${d.id}">不通過</button></div></div>`;
     actions = `<button type="button" class="btn small secondary" data-act="withdraw" data-id="${d.id}">撤回修改</button>`;
   } else if (st === 'rejected') {
     body = `<div class="errbox"><div class="t">✕ 未通過的原因</div>${esc(d.reason)}</div>`;
-    actions = `<button type="button" class="btn small" data-act="editDeal" data-id="${d.id}">修改後重新送出</button>`;
+    actions = `<button type="button" class="btn small" data-act="editDeal" data-id="${d.id}">修改後重新發布</button>`;
   } else if (st === 'draft') {
     actions = `<button type="button" class="btn small" data-act="editDeal" data-id="${d.id}">繼續編輯</button><button type="button" class="btn small secondary danger" data-act="delDraft" data-id="${d.id}">刪除</button>`;
   } else {
@@ -204,7 +204,7 @@ function mDeals() {
 }
 
 /* =========================================================
-   新增 / 編輯優惠（N02 表單 → N03 預覽 → N04 已送出）
+   新增 / 編輯優惠（STEP 01 類型 → 02 條件 → 03 預覽並發布 → 完成）
    ========================================================= */
 function openForm(id, copy) {
   if (id) {
@@ -212,6 +212,7 @@ function openForm(id, copy) {
     if (copy) Object.assign(M.draft, { id: uid('d'), status: 'draft', from: '', to: '', reason: '', submittedAt: null, base: blankStats(), left: null });
   } else M.draft = D({ id: uid('d'), store: MY, title: '', type: '', from: today(), to: '', status: 'draft' });
   M.draft.limit = M.draft.limit == null ? null : String(M.draft.limit);
+  M.autoTitle = !M.draft.title.trim(); // 名稱是否由系統自動帶入（商家手動改過就不再覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
   mGo('form');
 }
@@ -250,7 +251,7 @@ const FIELD_ID = { title: 'f-title', type: 'f-type', date: 'f-from', gift: 'f-gi
 function formHead(cur) {
   const d = M.draft; const errs = Object.entries(M.errors);
   const left = cur === 1 ? '<button type="button" class="link" data-act="formExit">✕ 離開</button>' : backBtn('‹ 上一步');
-  return `${topnav(left, dealOf(d.id) && dealOf(d.id).status !== 'draft' ? '修改優惠' : '新增優惠', isLiveEdit() ? undefined : '<button type="button" class="link" data-act="saveDraft">存草稿</button>')}
+  return `${topnav(left, dealOf(d.id) && dealOf(d.id).status !== 'draft' ? '修改優惠' : '新增優惠', isLiveEdit() || cur === 3 ? undefined : '<button type="button" class="link" data-act="saveDraft">儲存草稿</button>')}
     ${stepper(cur)}
     ${cur === 1 && isLiveEdit() ? '<div class="tip">這個優惠正在上架中，儲存後消費者端會立刻更新；已領取的優惠碼仍然有效。</div>' : ''}
     ${errs.length ? `<div class="errbox" role="alert" tabindex="-1"><div class="t">有 ${errs.length} 個地方要修改</div>${errs.map(([k, v]) => `<button type="button" class="link" data-act="focusField" data-id="${FIELD_ID[k]}" style="display:block;min-height:44px">• ${esc(v)}</button>`).join('')}</div>` : ''}`;
@@ -260,6 +261,14 @@ function formHead(cur) {
 const sec = (title, body, hint = '') => `<section class="fsec"><div class="fsec-h"><h2 class="fsec-t">${title}</h2>${hint ? `<span class="cap">${hint}</span>` : ''}</div>${body}</section>`;
 const ntd = (id, bind, val, ph, extra = '') => `<div class="affix"><span aria-hidden="true">NT$</span><input id="${id}" class="input" type="number" inputmode="numeric" min="0" data-mbind="${bind}" value="${esc(val ?? '')}" placeholder="${ph}" ${extra}></div>`;
 const formFoot = (html) => `<div class="form-foot">${html}</div>`;
+
+// 卡片大字：沒填時系統自動產生的字，以及給商家的提示
+const autoShort = (d) => (d.gift.trim() ? shortOf({ ...d, short: '' }) : (d.mode === '送' ? '送甜點' : '折300'));
+const shortHint = (d) => {
+  if (!d.gift.trim()) return '卡片大字最多 4 字；價值會顯示成標籤，方便客人比較。';
+  const a = autoShort(d);
+  return a === '送好禮' || a === '優惠' ? `卡片大字沒填會顯示「${a}」，建議自己填，例如：送甜點。` : `卡片大字沒填會自動顯示「${esc(a)}」。`;
+};
 
 /* STEP 01 選擇活動類型：類型・名稱・對象 */
 function mForm() {
@@ -286,10 +295,10 @@ function mFormCond() {
       <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
       <div class="pair">
-        <div class="field"><label for="f-short">卡片大字（選填）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(d.gift ? shortOf({ ...d, short: '' }) : (d.mode === '送' ? '送甜點' : '折300'))}"></div>
+        <div class="field"><label for="f-short">卡片大字（選填）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(autoShort(d))}"></div>
         <div class="field"><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', '150')}</div>
       </div>
-      <span class="help" style="margin-top:-8px">卡片大字最多 4 字；價值會顯示成標籤，方便客人比較。</span>`)}
+      <span class="help" id="short-auto" style="margin-top:-8px">${shortHint(d)}</span>`)}
     ${sec('使用門檻', `
       <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
       <div class="field"><span class="label">使用期間</span>
@@ -335,7 +344,7 @@ function mSubmitted() {
   return `<div class="page center">
     <div class="success-ico" aria-hidden="true">✓</div>
     <div><h1 class="h1">${mTop().edit ? '已更新！' : '已通過審核，上架了！'}</h1><p class="sub">「${esc(d.title)}」${mTop().edit ? '的新內容' : ''}現在消費者端就看得到${isUpcoming(d) ? `，${md(d.from)} 起可以使用` : ''}。</p></div>
-    <div class="card" style="width:100%"><div class="progress"><span class="ok-t">✓ 送出 ${hm(d.submittedAt)}</span>›<span class="ok-t">✓ 審核通過</span>›<b class="ok-t">● 上架</b></div><span class="cap">示範模式：送出即自動通過審核</span>${mTop().notified ? `<span class="cap">🔔 已通知 ${followersOf(MY)} 位關注者</span>` : ''}</div>
+    <div class="card" style="width:100%"><div class="progress"><span class="ok-t">✓ 發布 ${hm(d.submittedAt)}</span>›<span class="ok-t">✓ 審核通過</span>›<b class="ok-t">● 上架</b></div><span class="cap">示範模式：發布即自動通過審核</span>${mTop().notified ? `<span class="cap">🔔 已通知 ${followersOf(MY)} 位關注者</span>` : ''}</div>
     <button type="button" class="btn" style="width:100%" data-act="goLive">查看上架中的優惠</button>
     <button type="button" class="btn secondary" style="width:100%" data-act="tab" data-id="stats">回到總覽</button>
   </div>`;
@@ -540,7 +549,7 @@ function sheetRender() {
       '結束後客人不能再領取，已領取但還沒用的號碼也不能使用。之後可以從「已結束」複製成新優惠。');
   }
   if (sh.k === 'exit') {
-    return sheetHtml('還沒儲存，要離開嗎？', `<div class="stack"><button type="button" class="btn" data-act="saveDraft">存成草稿再離開</button><button type="button" class="btn secondary danger" data-act="discard">不儲存，直接離開</button><button type="button" class="btn secondary" data-act="closeSheet">繼續編輯</button></div>`);
+    return sheetHtml('還沒儲存，要離開嗎？', `<div class="stack"><button type="button" class="btn" data-act="saveDraft">儲存草稿再離開</button><button type="button" class="btn secondary danger" data-act="discard">不儲存，直接離開</button><button type="button" class="btn secondary" data-act="closeSheet">繼續編輯</button></div>`);
   }
   if (sh.k === 'sfExit') {
     return sheetHtml('放棄這次的修改？', `<div class="stack"><button type="button" class="btn" data-act="sfSave">儲存修改</button><button type="button" class="btn secondary danger" data-act="sfDiscard">放棄修改</button><button type="button" class="btn secondary" data-act="closeSheet">繼續編輯</button></div>`, '店家資料有改過，還沒儲存。');
@@ -603,7 +612,7 @@ const M_ACT = {
     const i = S.deals.findIndex((d) => d.id === id); const [d] = S.deals.splice(i, 1); save(); renderM();
     toast('已刪除草稿', () => { S.deals.splice(i, 0, d); save(); renderM(); });
   },
-  withdraw: (id) => { dealOf(id).status = 'draft'; save(); openForm(id); toast('已撤回，可以修改後再送出'); },
+  withdraw: (id) => { dealOf(id).status = 'draft'; save(); openForm(id); toast('已撤回，可以修改後再發布'); },
   approve: (id) => { const d = dealOf(id); d.status = 'live'; save(); M.listTab = 'live'; renderAll(); toast('審核通過！消費者端已經看得到'); },
   reject: (id) => {
     const d = dealOf(id); d.status = 'rejected';
@@ -614,7 +623,7 @@ const M_ACT = {
   goLive: () => { M.listTab = 'live'; mTab('deals'); },
 
   // 表單
-  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (!M.draft.title.trim()) { M.draft.title = `${id}優惠`; delete M.errors.title; } renderM(); },
+  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (M.autoTitle || !M.draft.title.trim()) { M.draft.title = `${id}優惠`; M.autoTitle = true; delete M.errors.title; } renderM(); },
   dTarget: (id) => { M.draft.target = id; M.dirty = true; renderM(); },
   dMode: (id) => { M.draft.mode = id; M.dirty = true; renderM(); },
   dCond: (id) => { const c = M.draft.conds; M.draft.conds = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]; M.dirty = true; renderM(); },
@@ -627,7 +636,7 @@ const M_ACT = {
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
   discard: () => { M.dirty = false; M.sheet = null; mBack(); },
   saveDraft: () => {
-    commitDraft('draft'); M.listTab = 'draft'; M.stack = [{ p: 'deals' }]; M.sheet = null; renderAll(true); toast('已存成草稿');
+    commitDraft('draft'); M.listTab = 'draft'; M.stack = [{ p: 'deals' }]; M.sheet = null; renderAll(true); toast('已儲存草稿');
   },
   toStep: (id) => {
     if (!validateDraft(+id - 1)) { renderM(true); mEl().querySelector('.errbox')?.focus?.(); return; }
@@ -708,6 +717,11 @@ function onMInput(e) {
   if (ns === 'd') {
     if (k === 'custom') { M.customCond = t.value; return; }
     M.draft[k] = t.value; M.dirty = true;
+    if (k === 'title') M.autoTitle = false;
+    if (k === 'gift') { // 卡片大字的自動結果跟著優惠內容即時更新
+      const a = autoShort(M.draft); const sh = mEl().querySelector('#f-short'); if (sh) sh.placeholder = a;
+      const h = mEl().querySelector('#short-auto'); if (h) h.innerHTML = shortHint(M.draft);
+    }
     if (k === 'note') mEl().querySelector('#note-count').textContent = `${t.value.length} / 100`;
     if (k === 'from') { const to = mEl().querySelector('[data-mbind="d:to"]'); if (to) to.min = t.value; }
   } else if (ns === 'sf') M.sf[k] = t.value;
