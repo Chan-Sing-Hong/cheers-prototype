@@ -206,13 +206,19 @@ function mDeals() {
 /* =========================================================
    新增 / 編輯優惠（STEP 01 類型 → 02 條件 → 03 預覽並發布 → 完成）
    ========================================================= */
+const autoTitleOf = (type) => `${type}優惠`;
+const isAutoTitle = (title) => !title.trim() || TYPES.some(([t]) => title.trim() === autoTitleOf(t));
+// 名稱下方的說明：自動帶入時說明規則；名稱是自己取的就提供一鍵套用
+const titleHint = (d) => (!M.autoTitle && d.type && d.title.trim() !== autoTitleOf(d.type)
+  ? `<button type="button" class="btn small secondary" data-act="useAutoTitle" style="align-self:flex-start">改用「${esc(autoTitleOf(d.type))}」</button>`
+  : '<span class="help">選了類型會自動帶入名稱，可以再改。</span>');
 function openForm(id, copy) {
   if (id) {
     M.draft = clone(dealOf(id));
     if (copy) Object.assign(M.draft, { id: uid('d'), status: 'draft', from: '', to: '', reason: '', submittedAt: null, base: blankStats(), left: null });
   } else M.draft = D({ id: uid('d'), store: MY, title: '', type: '', from: today(), to: '', status: 'draft' });
   M.draft.limit = M.draft.limit == null ? null : String(M.draft.limit);
-  M.autoTitle = !M.draft.title.trim(); // 名稱是否由系統自動帶入（商家手動改過就不再覆蓋）
+  M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
   mGo('form');
 }
@@ -278,7 +284,7 @@ function mForm() {
     ${sec('活動類型', `<div class="field" id="f-type" tabindex="-1"><span class="label">節日類型</span>
       <div class="pills" role="group" aria-label="節日類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
     ${sec('活動資訊', `
-      <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span class="help">選了類型會自動帶入，可以再改。</span></div>
+      <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span id="title-hint" class="stack">${titleHint(d)}</span></div>
       <div class="field"><span class="label">適用對象</span>
         <div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div></div>`)}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="2">下一步：設定優惠條件</button>')}
@@ -623,7 +629,8 @@ const M_ACT = {
   goLive: () => { M.listTab = 'live'; mTab('deals'); },
 
   // 表單
-  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (M.autoTitle || !M.draft.title.trim()) { M.draft.title = `${id}優惠`; M.autoTitle = true; delete M.errors.title; } renderM(); },
+  dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (M.autoTitle || !M.draft.title.trim()) { M.draft.title = autoTitleOf(id); M.autoTitle = true; delete M.errors.title; } renderM(); },
+  useAutoTitle: () => { M.draft.title = autoTitleOf(M.draft.type); M.autoTitle = true; M.dirty = true; delete M.errors.title; renderM(); },
   dTarget: (id) => { M.draft.target = id; M.dirty = true; renderM(); },
   dMode: (id) => { M.draft.mode = id; M.dirty = true; renderM(); },
   dCond: (id) => { const c = M.draft.conds; M.draft.conds = c.includes(id) ? c.filter((x) => x !== id) : [...c, id]; M.dirty = true; renderM(); },
@@ -717,7 +724,7 @@ function onMInput(e) {
   if (ns === 'd') {
     if (k === 'custom') { M.customCond = t.value; return; }
     M.draft[k] = t.value; M.dirty = true;
-    if (k === 'title') M.autoTitle = false;
+    if (k === 'title') { M.autoTitle = isAutoTitle(t.value) && t.value.trim() === autoTitleOf(M.draft.type || ''); const h = mEl().querySelector('#title-hint'); if (h) h.innerHTML = titleHint(M.draft); }
     if (k === 'gift') { // 卡片大字的自動結果跟著優惠內容即時更新
       const a = autoShort(M.draft); const sh = mEl().querySelector('#f-short'); if (sh) sh.placeholder = a;
       const h = mEl().querySelector('#short-auto'); if (h) h.innerHTML = shortHint(M.draft);
