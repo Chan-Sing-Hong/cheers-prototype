@@ -268,13 +268,13 @@ const sec = (title, body, hint = '') => `<section class="fsec"><div class="fsec-
 const ntd = (id, bind, val, ph, extra = '') => `<div class="affix"><span aria-hidden="true">NT$</span><input id="${id}" class="input" type="number" inputmode="numeric" min="0" data-mbind="${bind}" value="${esc(val ?? '')}" placeholder="${ph}" ${extra}></div>`;
 const formFoot = (html) => `<div class="form-foot">${html}</div>`;
 
-// 卡片大字：沒填時系統自動產生的字，以及給商家的提示
+// 卡片大字：表單不另外填，系統依優惠內容自動產生；需要時在 STEP 03 預覽旁修改
 const autoShort = (d) => (d.gift.trim() ? shortOf({ ...d, short: '' }) : (d.mode === '送' ? '送甜點' : '折300'));
-const shortHint = (d) => {
-  if (!d.gift.trim()) return '卡片大字最多 4 字；價值會顯示成標籤，方便客人比較。';
-  const a = autoShort(d);
-  return a === '送好禮' || a === '優惠' ? `卡片大字沒填會顯示「${a}」，建議自己填，例如：送甜點。` : `卡片大字沒填會自動顯示「${esc(a)}」。`;
-};
+// 折扣・減免：內容寫了「折 N 元」就直接當作可省金額，不必另外填
+const giftSaving = (d) => (d.mode === '減免' ? +((String(d.gift).match(/折\s*(\d+)\s*元/) || [])[1] || 0) : 0);
+const worthHint = (d) => (giftSaving(d) ? `已從內容抓到可省金額，消費者端會顯示「可省 NT$${giftSaving(d)}」。` : '');
+// 預覽與存檔時用：可省金額能自動抓到就不採用手填的數字
+const normWorth = (d) => (giftSaving(d) ? '' : d.worth);
 
 /* STEP 01 選擇活動類型：類型・名稱・對象 */
 function mForm() {
@@ -300,11 +300,8 @@ function mFormCond() {
     ${sec('優惠內容', `
       <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
-      <div class="pair">
-        <div class="field"><label for="f-short">卡片大字（選填）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(autoShort(d))}"></div>
-        <div class="field"><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', '150')}</div>
-      </div>
-      <span class="help" id="short-auto" style="margin-top:-8px">${shortHint(d)}</span>`)}
+      <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '150' : '300')}<span class="help">會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，方便客人比較。</span></div>
+      <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用門檻', `
       <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
       <div class="field"><span class="label">使用期間</span>
@@ -325,12 +322,13 @@ function mFormCond() {
 /* STEP 03 預覽並發布：消費者預覽・提醒設定・操作按鈕 */
 function mPreview() {
   const d = M.draft;
-  const pd = { ...d, limit: d.limit != null ? +d.limit : null, worth: +d.worth || 0, short: (d.short || '').trim(), minSpend: +d.minSpend || 0 };
+  const pd = { ...d, limit: d.limit != null ? +d.limit : null, worth: +normWorth(d) || 0, short: (d.short || '').trim(), minSpend: +d.minSpend || 0 };
   const conds = allConds(pd);
   const fans = followersOf(MY);
   return `<div class="page form-page">
     ${formHead(3)}
     ${sec('消費者預覽', `${dCard(pd, true)}
+      <div class="row between"><span class="cap">照片上的大字：「${esc(shortOf(pd))}」${pd.short ? '' : '（自動產生）'}</span><button type="button" class="link" data-act="sheet" data-id="short">修改大字</button></div>
       <div class="pv-detail">
         <b class="h2">${esc(d.title)}</b>
         <div class="cx-gift">${giftIco(d)} ${esc(giftText(d))}${valueOf(pd) ? `<span class="cx-cap">（${esc(valueOf(pd))}）</span>` : ''}</div>
@@ -365,7 +363,7 @@ const isLiveEdit = () => { const o = dealOf(M.draft.id); return !!o && statusOf(
 function commitDraft(status) {
   const d = M.draft; const old = dealOf(d.id);
   const limit = d.limit != null && +d.limit >= 1 ? Math.floor(+d.limit) : null;
-  const next = { ...d, title: d.title.trim(), gift: d.gift.trim(), minSpend: +d.minSpend > 0 ? Math.round(+d.minSpend) : '', short: (d.short || '').trim(), worth: +d.worth > 0 ? Math.round(+d.worth) : '', limit, left: leftAfter(old, limit), status, base: old ? old.base : blankStats() };
+  const next = { ...d, title: d.title.trim(), gift: d.gift.trim(), minSpend: +d.minSpend > 0 ? Math.round(+d.minSpend) : '', short: (d.short || '').trim(), worth: +normWorth(d) > 0 ? Math.round(+normWorth(d)) : '', limit, left: leftAfter(old, limit), status, base: old ? old.base : blankStats() };
   if (status === 'review') Object.assign(next, { submittedAt: Date.now(), reason: '' });
   if (old) S.deals[S.deals.indexOf(old)] = next; else S.deals.push(next);
   M.dirty = false; save();
@@ -549,6 +547,12 @@ function sheetRender() {
     const opts = [['all', '全部優惠', ''], ...myDeals().filter((d) => ['live', 'ended'].includes(statusOf(d))).map((d) => [d.id, d.title, statusOf(d) === 'ended' ? '已結束' : '上架中'])];
     return sheetHtml('要看哪個優惠的數據？', opts.map(([id, t, s]) => `<button type="button" class="opt" data-act="pickDeal" data-id="${id}" aria-pressed="${M.statDeal === id}"><b class="grow">${esc(t)}</b><span class="cap">${s}</span></button>`).join(''));
   }
+  if (sh.k === 'short') {
+    const d = M.draft;
+    return sheetHtml('修改照片上的大字', `<div class="field"><label for="f-short">大字（最多 4 字）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(autoShort(d))}"></div>
+      <div class="actions two-btn"><button type="button" class="btn secondary" data-act="shortAuto">改回自動</button><button type="button" class="btn" data-act="closeSheet">完成</button></div>`,
+    `沒填會自動顯示「${esc(autoShort(d))}」。`);
+  }
   if (sh.k === 'end') {
     const d = dealOf(sh.id);
     return sheetHtml(`結束「${d.title}」？`, `<div class="actions"><button type="button" class="btn danger" data-act="endDeal" data-id="${d.id}">結束活動</button><button type="button" class="btn secondary" data-act="closeSheet">先不要</button></div>`,
@@ -630,6 +634,7 @@ const M_ACT = {
 
   // 表單
   dType: (id) => { M.draft.type = id; M.dirty = true; delete M.errors.type; if (M.autoTitle || !M.draft.title.trim()) { M.draft.title = autoTitleOf(id); M.autoTitle = true; delete M.errors.title; } renderM(); },
+  shortAuto: () => { M.draft.short = ''; M.dirty = true; M.sheet = null; renderM(); },
   useAutoTitle: () => { M.draft.title = autoTitleOf(M.draft.type); M.autoTitle = true; M.dirty = true; delete M.errors.title; renderM(); },
   dTarget: (id) => { M.draft.target = id; M.dirty = true; renderM(); },
   dMode: (id) => { M.draft.mode = id; M.dirty = true; renderM(); },
@@ -725,9 +730,10 @@ function onMInput(e) {
     if (k === 'custom') { M.customCond = t.value; return; }
     M.draft[k] = t.value; M.dirty = true;
     if (k === 'title') { M.autoTitle = isAutoTitle(t.value) && t.value.trim() === autoTitleOf(M.draft.type || ''); const h = mEl().querySelector('#title-hint'); if (h) h.innerHTML = titleHint(M.draft); }
-    if (k === 'gift') { // 卡片大字的自動結果跟著優惠內容即時更新
-      const a = autoShort(M.draft); const sh = mEl().querySelector('#f-short'); if (sh) sh.placeholder = a;
-      const h = mEl().querySelector('#short-auto'); if (h) h.innerHTML = shortHint(M.draft);
+    if (k === 'gift') { // 減免內容寫了「折 N 元」就隱藏可省金額欄位
+      const auto = !!giftSaving(M.draft);
+      const wf = mEl().querySelector('#worth-field'); if (wf) wf.hidden = auto;
+      const wa = mEl().querySelector('#worth-auto'); if (wa) { wa.hidden = !auto; wa.textContent = worthHint(M.draft); }
     }
     if (k === 'note') mEl().querySelector('#note-count').textContent = `${t.value.length} / 100`;
     if (k === 'from') { const to = mEl().querySelector('[data-mbind="d:to"]'); if (to) to.min = t.value; }
