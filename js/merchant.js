@@ -327,15 +327,18 @@ function mPreview() {
   const fans = followersOf(MY);
   return `<div class="page form-page">
     ${formHead(3)}
-    ${sec('消費者預覽', `${dCard(pd, true)}
-      <div class="row between"><span class="cap">照片上的大字：「${esc(shortOf(pd))}」${pd.short ? '' : '（自動產生）'}</span><button type="button" class="link" data-act="sheet" data-id="short">修改大字</button></div>
-      <div class="pv-detail">
+    <div class="pv-list">
+      <div class="fsec-h"><h2 class="fsec-t">消費者預覽</h2><span class="cap">搜尋列表裡的樣子</span></div>
+      ${dCard(pd, true)}
+      <div class="row between pv-big"><span class="cap">照片上的大字：「${esc(shortOf(pd))}」${pd.short ? '' : '（自動產生）'}</span><button type="button" class="link" data-act="sheet" data-id="short">修改大字</button></div>
+    </div>
+    ${sec('點進優惠詳情', `<div class="pv-detail">
         <b class="h2">${esc(d.title)}</b>
         <div class="cx-gift">${giftIco(d)} ${esc(giftText(d))}${valueOf(pd) ? `<span class="cx-cap">（${esc(valueOf(pd))}）</span>` : ''}</div>
         <span class="cap">適合${esc(d.target)}・${ymd(d.from)} – ${ymd(d.to)}${pd.limit ? `・限量 ${pd.limit} 份` : ''}</span>
         <b>使用條件</b>${conds.length ? `<ul class="ul">${conds.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<span class="cap">沒有條件</span>'}
         ${d.note ? `<span class="cap">備註：${esc(d.note)}</span>` : ''}
-      </div>`, '客人在列表與詳情頁看到的樣子')}
+      </div>`)}
     ${sec('提醒設定', `<label class="check"><input type="checkbox" data-act="dNotify" ${d.notify !== false ? 'checked' : ''}>發布後通知關注者</label>
       <span class="help">${fans} 位關注「${esc(myStore().name)}」的客人會收到「新優惠」推播。${isLiveEdit() ? '修改上架中的優惠時，只有勾選才會再通知一次。' : ''}</span>`)}
     <p class="cap demo-note">示範模式：發布後立即通過審核並上架，消費者端馬上看得到。</p>
