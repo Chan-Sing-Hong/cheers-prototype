@@ -266,7 +266,8 @@ function mForm() {
   const d = M.draft;
   return `<div class="page form-page">
     ${formHead(1)}
-    ${sec('活動類型', `<div class="type-grid" id="f-type" tabindex="-1" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="type-card" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${typeImg(i, 'ti')}<span class="tl">${t}優惠</span></button>`).join('')}</div>${ferr('type')}`)}
+    ${sec('活動類型', `<div class="field" id="f-type" tabindex="-1"><span class="label">節日類型</span>
+      <div class="pills" role="group" aria-label="節日類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
     ${sec('活動資訊', `
       <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span class="help">選了類型會自動帶入，可以再改。</span></div>
       <div class="field"><span class="label">適用對象</span>

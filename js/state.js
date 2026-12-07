@@ -16,10 +16,8 @@ const sameDay = (a, b) => isoOf(new Date(a)) === isoOf(new Date(b));
 const sameMonth = (a, b) => isoOf(new Date(a)).slice(0, 7) === isoOf(new Date(b)).slice(0, 7);
 
 const MY = 'hiwa'; // 示範商家：和牛涮
-// 活動類型照片：assets/types/*.jpg（來源與授權見 CREDITS.md）
-const TYPES = [['生日', 'birthday'], ['聖誕', 'christmas'], ['跨年', 'newyear'], ['紀念日', 'anniversary'], ['家庭聚餐', 'family']];
-const typeImg = (f, cls = 'type-ico') => `<img class="${cls}" src="assets/types/${f}.jpg" alt="" aria-hidden="true" loading="lazy">`;
-const typeIcon = (t) => { const x = TYPES.find((y) => y[0] === t); return x ? typeImg(x[1]) : ''; };
+const TYPES = [['生日', '🎂'], ['聖誕', '🎄'], ['跨年', '🎆'], ['紀念日', '💍'], ['家庭聚餐', '👨‍👩‍👧']];
+const typeIcon = (t) => (TYPES.find((x) => x[0] === t) || ['', '🎉'])[1];
 const TARGETS = ['壽星', '所有人', '情侶', '家庭'];
 const COND_PRESETS = ['4 人同行', '2 人同行', '需身分驗證', '限內用', '需提前預約'];
 const CATS = ['鍋物', '燒肉', '日式料理', '義式料理', '咖啡・甜點', '小吃', '其他'];

@@ -212,18 +212,10 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .stepper li.done > button { border-color: var(--hl); color: var(--text); cursor: pointer; }
 .stepper li.done > button:hover { background: var(--warn-soft); }
 
-/* 活動類型：與 .cx-chip／.pill 同一套規則（白底細框，選取黃底粗體），照片在左、名稱在右 */
-.type-grid { display: flex; flex-direction: column; gap: 8px; }
-.type-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); color: var(--text-2); font-size: 13px; text-align: left; }
-.type-card .ti { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-.type-card .tl { flex: 1; }
-.type-card[aria-pressed="true"] { background: var(--hl); border-color: var(--hl); color: var(--text); font-weight: 700; }
-.type-ico { width: 1.6em; height: 1.6em; border-radius: 6px; object-fit: cover; vertical-align: -0.4em; margin-right: 4px; }
-.type-grid[aria-invalid="true"] .type-card { border-color: var(--err); }
 .fsec .seg { border: 1px solid var(--line); } /* 白卡片裡補外框，避免與底色融在一起 */
 
 /* 表單分區卡片＋底部固定按鈕 */
-.form-page { padding-bottom: 0; }
+.form-page { padding-bottom: 0; min-height: 100%; }
 /* 與消費者端 .cx-box 相同：白底、細框、圓角 16 */
 .fsec { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .fsec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: -4px; }
@@ -238,7 +230,7 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .limit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
 .pv-detail { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
 .demo-note { margin: 0; text-align: center; }
-.form-foot { position: sticky; bottom: 0; z-index: 5; margin: 0 -24px; padding: 12px 24px 16px; background: var(--canvas); border-top: 1px solid var(--border); box-shadow: 0 -4px 12px var(--shadow-sm); }
+.form-foot { position: sticky; bottom: 0; z-index: 5; margin: auto -24px 0; padding: 12px 24px 16px; background: var(--canvas); border-top: 1px solid var(--border); box-shadow: 0 -4px 12px var(--shadow-sm); }
 .two-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* ===== 數據卡與長條圖 ===== */
