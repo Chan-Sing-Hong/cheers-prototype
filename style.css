@@ -645,3 +645,6 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .stepper b { padding: 4px 8px; }
 .form-foot .foot-check { min-height: 36px; margin: -4px 0 4px; }
 #merchant .field > .row > .label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+/* 優惠活動狀態分頁：與消費者端「生日優惠／節慶優惠／地圖模式」同樣式（12px 字、間距 12） */
+#merchant .pills.fit[aria-label="活動狀態"] { gap: 12px; }
+#merchant .pills.fit[aria-label="活動狀態"] .pill { font-size: 12px; padding: 0 8px; }
