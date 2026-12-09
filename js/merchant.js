@@ -196,7 +196,7 @@ function mDeals() {
   const all = myDeals();
   const tab = TABS.find((t) => t[0] === M.listTab);
   const list = all.filter((d) => tab[2](statusOf(d)));
-  return `<div>${cover(myStore())}</div><div class="page">
+  return `<div>${cover(myStore())}</div><div class="page deals-page">
     <div class="row between"><h1 class="h1">優惠活動</h1><button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button></div>
     <div class="pills fit" role="group" aria-label="活動狀態">${TABS.map(([k, label, fn]) => `<button type="button" class="pill" data-act="listTab" data-id="${k}" aria-pressed="${k === M.listTab}">${label} ${all.filter((d) => fn(statusOf(d))).length}</button>`).join('')}</div>
     ${list.length ? list.map(dealCard).join('') : `<div class="empty"><span class="ico" aria-hidden="true">🗂</span><b>沒有${tab[1]}的優惠</b>${M.listTab === 'live' ? '<button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button>' : ''}</div>`}

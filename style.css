@@ -645,3 +645,6 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 /* 優惠活動狀態分頁：與消費者端「生日優惠／節慶優惠／地圖模式」同樣式（12px 字、間距 12） */
 #merchant .pills.fit[aria-label="活動狀態"] { gap: 12px; }
 #merchant .pills.fit[aria-label="活動狀態"] .pill { padding: 0 8px; }
+/* 優惠活動頁：標題列與狀態分頁一組（間距 12），卡片上下內距 12，讓第二張卡片和底部欄之間留出空隙 */
+.deals-page { padding-top: 8px; gap: 12px; } /* 標題列、分頁、卡片之間 12，卡片內距 12，第二張卡片和底部欄之間留 ≥ 32 */
+.deals-page > .card { padding: 12px 16px; }
