@@ -326,7 +326,7 @@ function mFormCond() {
     ${sec('使用條件', `
       ${condItem('min', '最低消費', minSum(d), `
         <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}</div>${ferr('minSpend')}`)}
+        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限', inv('minSpend'))}</div>${ferr('minSpend')}`)}
       ${condItem('group', '多人同行', g ? `${g} 人` : '不限', `
         <div class="row between"><span class="label" id="group-l">同行人數</span><div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`)}
       ${condItem('limit', '限量，送完為止', limitSum(d), `

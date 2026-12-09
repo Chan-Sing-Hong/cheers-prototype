@@ -235,13 +235,13 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .dates label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dates .input { padding: 0 8px; }
 .cond-item { border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
-.cond-item.on { border: 2px solid var(--hl); }
+.cond-item.on { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl); } /* 用陰影加粗，外框寬度不變，內容不會跳動 */
 .cond-tog { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; font-size: 13px; color: var(--text); text-align: left; }
 .cond-tog .grow { font-weight: 500; }
 .cond-sum { color: var(--text-2); font-size: 12px; }
 .cond-item.on .cond-sum { color: var(--text); font-weight: 700; }
 .cond-chev { width: 16px; text-align: center; color: var(--text-2); }
-.cond-item.on .cond-body:not([hidden]) { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.cond-body:not([hidden]) { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
 .cond-split { display: grid; grid-template-columns: 112px 1fr; gap: 8px; align-items: center; }
 .fsec .cond-item + .cond-item { margin-top: -8px; } /* 條件列之間 8px，與其他群組的 16px 分開 */
 .num-step { display: flex; align-items: center; gap: 8px; }
@@ -602,3 +602,7 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 #merchant .cam-hint { font-size: 14px; }
 #merchant .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px; } /* 16px 日期放不下兩欄時改上下排，不截字 */
 #merchant .dates .input { padding: 0 12px; }
+#merchant .cond-body .label { white-space: nowrap; }
+#merchant .num-step b { min-width: 56px; }
+#merchant .cond-split { grid-template-columns: 100px 1fr; }
+#merchant .cond-split .affix > .input { padding: 0 8px 0 48px; }
