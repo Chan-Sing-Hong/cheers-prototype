@@ -38,6 +38,8 @@ const myClaims = () => S.claims.filter((c) => c.who === 'me');
 const myClaimOf = (dealId) => myClaims().filter((c) => c.dealId === dealId).sort((a, b) => b.at - a.at)[0];
 const claimState = (c) => (c.usedAt ? 'used' : isEnded(dealOf(c.dealId)) ? 'ended' : 'open');
 const minSpendOf = (d) => d.minSpend || +((d.conds.join(' ').match(/滿\s*NT\$\s*(\d+)/) || [])[1] || 0);
+// 篩選用的總低消：「每人」低消乘上同行人數（沒設定人數就以 1 人計，至少要花這麼多）
+const minTotalOf = (d) => minSpendOf(d) * (d.minSpend && d.minPer === 'person' ? +((d.conds.join(' ').match(/(\d+)\s*人同行/) || [])[1] || 1) : 1);
 
 function renderC(nav) {
   const el = cEl();
@@ -132,11 +134,11 @@ function matchSearch(d) {
   if (words.length && !words.some((w) => [s.name, s.cat, d.title, d.gift, ...(s.signature || [])].some((x) => x.includes(w)))) return false;
   if (f.occ && d.type !== f.occ) return false;
   if (f.ym && !(d.from.slice(0, 7) <= f.ym && d.to.slice(0, 7) >= f.ym)) return false;
-  if (f.needs.includes('低消少') && minSpendOf(d) > 300) return false;
+  if (f.needs.includes('低消少') && minTotalOf(d) > 300) return false;
   if (f.needs.includes('適合多人') && !(d.conds.some((c) => /[3-9]\s*人/.test(c)) || ['家庭', '所有人'].includes(d.target))) return false;
   if (f.needs.includes('附贈品') && d.mode !== '送') return false;
   if (f.soon && daysLeft(d) > 14) return false;
-  if (f.maxSpend && minSpendOf(d) > f.maxSpend) return false;
+  if (f.maxSpend && minTotalOf(d) > f.maxSpend) return false;
   return true;
 }
 const searchResults = () => S.deals.filter(visibleToConsumer).filter(matchSearch);
