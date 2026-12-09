@@ -613,3 +613,22 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 /* 數字欄位不顯示上下箭頭：滾輪已停用，箭頭只會擠掉數字的空間 */
 #merchant input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 #merchant input[type="number"]::-webkit-outer-spin-button, #merchant input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* 使用條件列：左＝勾選框＋名稱（點了勾選），右＝摘要＋▾（點了展開） */
+.cond-chk { width: auto; flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 0 8px 0 12px; text-align: left; color: var(--text); }
+.cond-label { font-weight: 500; white-space: nowrap; }
+.cond-tog { flex: 0 0 auto; gap: 8px; padding: 0 12px; justify-content: flex-end; }
+#merchant .cond-chk { font-size: 14px; min-height: 44px; }
+
+/* 活動類型兩欄，「家庭聚餐」不折行 */
+.fsec .pills.two-col { grid-template-columns: repeat(2, 1fr); }
+
+/* 步驟條：已完成＝淡黃、1px；目前這步＝實心黃標頭＋2px 黃框 */
+.stepper li.done > button { border: 1px solid var(--hl); background: var(--warn-soft); }
+.stepper li.done .sn { background: transparent; }
+.stepper li.done > button:hover { background: var(--hl-soft, #ffe9b3); }
+
+/* 一般勾選框改成與使用條件相同樣式 */
+#merchant .check input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface) center / 14px no-repeat; cursor: pointer; }
+#merchant .check input[type="checkbox"]:checked { background-color: var(--hl); border-color: var(--hl); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23463b35' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#merchant .check input[type="checkbox"]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

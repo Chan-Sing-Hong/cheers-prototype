@@ -123,7 +123,7 @@ const giftIco = (d) => (d.mode === '送' ? '🎁' : '🏷');
 const worthOf = (d) => +d.worth || (d.mode === '減免' ? +((String(d.gift).match(/折\s*(\d+)\s*元/) || [])[1] || 0) : 0);
 const valueOf = (d) => (worthOf(d) ? `${d.mode === '送' ? '贈品約' : '可省'} NT$${worthOf(d)}` : '');
 // 最低消費：條件文字裡已經寫了「滿 NT$…」就不重複加
-const allConds = (d) => [...(+d.minSpend > 0 && !d.conds.some((c) => /滿\s*NT\$/.test(c)) ? [`${d.minPer === 'person' ? '每人' : ''}消費滿 NT$ ${d.minSpend}`] : []), ...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
+const allConds = (d) => [...(+d.minSpend > 0 && !d.conds.some((c) => /滿\s*NT\$/.test(c)) ? [`${d.minPer === 'person' ? '每人' : ''}消費滿 NT$${(+d.minSpend).toLocaleString('en-US')}`] : []), ...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
 
 function log(type, dealId) { S.events.push({ type, dealId, at: Date.now() }); }
 

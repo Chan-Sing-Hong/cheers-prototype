@@ -247,9 +247,12 @@ function validateDraft(step) {
     if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
     if (M.condOn.min && (d.minSpend === '' || d.minSpend == null)) e.minSpend = '請填最低消費金額，或取消勾選「最低消費」';
     else if (d.minSpend !== '' && d.minSpend != null && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數';
-    if (!d.from || !d.to) e.date = '請選開始和結束日期';
-    else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
-    else if (d.to < today()) e.date = '結束日期已經過了';
+    M.dateBad = '';
+    if (!d.from && !d.to) { e.date = '請選開始和結束日期'; M.dateBad = 'both'; }
+    else if (!d.from) { e.date = '請選開始日期'; M.dateBad = 'from'; }
+    else if (!d.to) { e.date = '請選結束日期'; M.dateBad = 'to'; }
+    else if (d.to < d.from) { e.date = '結束日期要在開始日期之後'; M.dateBad = 'both'; }
+    else if (d.to < today()) { e.date = '結束日期已經過了'; M.dateBad = 'to'; }
     if (M.condOn.limit && (d.limit == null || d.limit === '')) e.limit = '請填限量份數，或取消勾選「限量」';
     else if (d.limit != null && !(+d.limit >= 1 && Number.isInteger(+d.limit))) e.limit = '請填 1 以上的整數';
     else if (d.limit != null && claimedOf(dealOf(d.id)) > +d.limit) e.limit = `已經有 ${claimedOf(dealOf(d.id))} 份被領走，數量不能少於這個數字`;
@@ -257,7 +260,7 @@ function validateDraft(step) {
   M.errors = e;
   return Object.keys(e).length === 0;
 }
-const FIELD_ID = { title: 'f-title', type: 'f-type', date: 'f-from', gift: 'f-gift', limit: 'f-limit', minSpend: 'f-min' };
+const FIELD_ID = { title: 'f-title', type: 'f-type', date: 'f-date', gift: 'f-gift', limit: 'f-limit', minSpend: 'f-min' };
 
 function formHead(cur) {
   const d = M.draft; const errs = Object.entries(M.errors);
@@ -287,7 +290,7 @@ function mForm() {
   return `<div class="page form-page">
     ${formHead(1)}
     ${sec('活動類型', `<div class="field" id="f-type" tabindex="-1">
-      <div class="pills" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
+      <div class="pills two-col" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
     ${sec('活動名稱', `
       <div class="field"><label for="f-title" class="sr-only">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span id="title-hint" class="stack">${titleHint(d)}</span></div>`)}
     ${sec('適用對象', `<div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div>`)}
@@ -309,8 +312,8 @@ const condHas = (k, d) => (k === 'min' ? +d.minSpend > 0 : k === 'group' ? group
 const condIsOn = (k) => !!M.condOn[k] || condHas(k, M.draft);
 const condItem = (k, label, sum, body) => { const open = !!M.condOpen[k]; const on = condIsOn(k);
   return `<div class="cond-item${on ? ' on' : ''}">
-  <div class="cond-head"><button type="button" class="cond-chk" role="checkbox" data-act="condChk" data-id="${k}" aria-checked="${on}" aria-label="啟用${label}"><span class="cond-box" aria-hidden="true">${on ? '✓' : ''}</span></button>
-  <button type="button" class="cond-tog" data-act="condOpen" data-id="${k}" aria-expanded="${open}" aria-controls="cond-${k}"><span class="grow">${label}</span><span class="cond-sum" id="sum-${k}">${on && sum === '不限' ? '未填' : sum}</span><span class="cond-chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button></div>
+  <div class="cond-head"><button type="button" class="cond-chk" role="checkbox" data-act="condChk" data-id="${k}" aria-checked="${on}"><span class="cond-box" aria-hidden="true">${on ? '✓' : ''}</span><span class="cond-label">${label}</span></button>
+  <button type="button" class="cond-tog" data-act="condOpen" data-id="${k}" aria-expanded="${open}" aria-controls="cond-${k}" aria-label="${open ? '收合' : '展開'}${label}設定"><span class="cond-sum" id="sum-${k}">${on && sum === '不限' ? '未填' : sum}</span><span class="cond-chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button></div>
   <div class="cond-body" id="cond-${k}" ${open ? '' : 'hidden'}>${body}</div></div>`; };
 const minSum = (d) => (+d.minSpend > 0 ? `${d.minPer === 'person' ? '每人 ' : ''}NT$${(+d.minSpend).toLocaleString('en-US')}` : '不限');
 const limitSum = (d) => (+d.limit > 0 ? `${d.limit} 份` : '不限');
@@ -325,10 +328,10 @@ function mFormCond() {
     ${sec('優惠內容', `
       <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
-      <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '150' : '300')}<span class="help">會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，方便客人比較。</span></div>
+      <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '例如 150' : '例如 300')}<span class="help">會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，方便客人比較。</span></div>
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用期間', `<div class="field">
-        <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
+        <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${M.dateBad !== 'to' ? inv('date') : ''}></label><label><span class="cap">結束</span><input id="f-to" type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${M.dateBad !== 'from' ? inv('date') : ''}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
       ${condItem('min', '最低消費', minSum(d), `
         <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -364,7 +367,7 @@ function mPreview() {
       <div class="fsec pv-detail">
         <b class="h2">${esc(d.title)}</b>
         <div class="cx-gift">${giftIco(d)} ${esc(giftText(d))}${valueOf(pd) ? `<span class="cx-cap">（${esc(valueOf(pd))}）</span>` : ''}</div>
-        <span class="cap">適合${esc(d.target)}・${ymd(d.from)} – ${ymd(d.to)}${pd.limit ? `・限量 ${pd.limit} 份` : ''}</span>
+        <span class="cap">適合${esc(d.target)}・${ymd(d.from)} – ${ymd(d.to)}</span>
         <b>使用條件</b>${conds.length ? `<ul class="ul">${conds.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<span class="cap">沒有條件</span>'}
         ${d.note ? `<span class="cap">備註：${esc(d.note)}</span>` : ''}
       </div>
@@ -689,7 +692,7 @@ const M_ACT = {
   },
   condOpen: (k) => { M.condOpen[k] = !M.condOpen[k]; renderM(); const f = mEl().querySelector(`[data-act="condOpen"][data-id="${k}"]`); f && f.focus(); },
   dGroupN: (id) => { const n = groupOf(M.draft) + +id; setGroup(n < GROUP_MIN ? (+id > 0 ? GROUP_MIN : 0) : Math.min(GROUP_MAX, n)); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
-  focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
+  focusField: (id) => { const el = mEl().querySelector('#' + (id === 'f-date' ? (M.dateBad === 'to' ? 'f-to' : 'f-from') : id)); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
   discard: () => { M.dirty = false; M.sheet = null; mBack(); },
   saveDraft: () => {
