@@ -333,8 +333,8 @@ function mFormCond() {
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
       ${condItem('dMin', M.minOn, '最低消費', 'min-field', `
-        <div class="cond-split"><div class="seg" role="group" aria-label="最低消費計算方式"><button type="button" data-act="dMinPer" data-id="total" aria-pressed="${d.minPer !== 'person'}">總金額</button><button type="button" data-act="dMinPer" data-id="person" aria-pressed="${d.minPer === 'person'}">每人</button></div>
-        <label for="f-min" class="sr-only">${d.minPer === 'person' ? '每人最低消費金額' : '最低消費總金額'}</label>${ntd('f-min', 'd:minSpend', d.minSpend, d.minPer === 'person' ? '例如 500' : '例如 1000', inv('minSpend'))}</div>${ferr('minSpend')}`)}
+        <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, d.minPer === 'person' ? '例如 500' : '例如 1000', inv('minSpend'))}</div>${ferr('minSpend')}`)}
       ${condItem('dGroup', !!g, '多人同行', 'group-field', `
         <div class="row"><span class="sr-only" id="group-l">同行人數</span><div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${g <= GROUP_MIN ? 'disabled' : ''}>−</button><b aria-live="polite">${g} 人</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`)}
       ${condItem('dId', !!idw, '需身分驗證', 'id-field', `
@@ -682,7 +682,6 @@ const M_ACT = {
   },
   dGroup: () => { const had = groupOf(M.draft); setGroup(had ? 0 : GROUP_MIN); if (!had) mEl().querySelector('[data-act="dGroupN"][data-id="1"]').focus(); },
   dGroupN: (id) => { setGroup(Math.min(GROUP_MAX, Math.max(GROUP_MIN, groupOf(M.draft) + +id))); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
-  dMinPer: (id) => { M.draft.minPer = id; M.dirty = true; renderM(); mEl().querySelector('#f-min').focus(); },
   dId: () => { const had = idOf(M.draft); setId(had ? '' : ID_WHO[0]); if (!had) mEl().querySelector('[data-act="dIdWho"][aria-pressed="true"]').focus(); },
   dIdWho: (id) => { setId(id); mEl().querySelector(`[data-act="dIdWho"][data-id="${id}"]`).focus(); },
   dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
@@ -778,6 +777,7 @@ function onMInput(e) {
       const wf = mEl().querySelector('#worth-field'); if (wf) wf.hidden = auto;
       const wa = mEl().querySelector('#worth-auto'); if (wa) { wa.hidden = !auto; wa.textContent = worthHint(M.draft); }
     }
+    if (k === 'minPer') { const f = mEl().querySelector('#f-min'); if (f) f.placeholder = t.value === 'person' ? '例如 500' : '例如 1000'; }
     if (k === 'note') mEl().querySelector('#note-count').textContent = `${t.value.length} / 100`;
     if (k === 'from') { const to = mEl().querySelector('[data-mbind="d:to"]'); if (to) to.min = t.value; }
   } else if (ns === 'sf') M.sf[k] = t.value;
