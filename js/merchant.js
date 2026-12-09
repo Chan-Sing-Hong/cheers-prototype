@@ -281,17 +281,16 @@ function mForm() {
   const d = M.draft;
   return `<div class="page form-page">
     ${formHead(1)}
-    ${sec('活動類型', `<div class="field" id="f-type" tabindex="-1"><span class="label">節日類型</span>
-      <div class="pills" role="group" aria-label="節日類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
-    ${sec('活動資訊', `
-      <div class="field"><label for="f-title">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span id="title-hint" class="stack">${titleHint(d)}</span></div>
-      <div class="field"><span class="label">適用對象</span>
-        <div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div></div>`)}
+    ${sec('活動類型', `<div class="field" id="f-type" tabindex="-1">
+      <div class="pills" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
+    ${sec('活動名稱', `
+      <div class="field"><label for="f-title" class="sr-only">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span id="title-hint" class="stack">${titleHint(d)}</span></div>`)}
+    ${sec('適用對象', `<div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div>`)}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="2">下一步：設定優惠條件</button>')}
   </div>`;
 }
 
-/* STEP 02 設定優惠條件：內容・門檻・限制・備註 */
+/* STEP 02 設定優惠條件：內容・期間・限制・備註 */
 function mFormCond() {
   const d = M.draft;
   const custom = d.conds.filter((c) => !COND_PRESETS.includes(c));
@@ -302,19 +301,19 @@ function mFormCond() {
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
       <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '150' : '300')}<span class="help">會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，方便客人比較。</span></div>
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
-    ${sec('使用門檻', `
-      <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
-      <div class="field"><span class="label">使用期間</span>
+    ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用限制', `
-      <div class="pills" role="group" aria-label="使用限制">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+      <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
+      <div class="field"><span class="label">其他限制（可複選）</span>
+      <div class="pills" role="group" aria-label="其他限制">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
         ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
-      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂限制，例如：不可併用" aria-label="自訂限制"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div>
+      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂限制，例如：不可併用" aria-label="自訂限制"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
         ${d.limit != null ? `<div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit)}" placeholder="500" aria-label="限量份數" ${inv('limit')}><span>份</span></div>` : ''}
-      </div>${ferr('limit')}`, '可複選')}
-    ${sec('備註（選填）', `<textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：限平日晚餐" aria-label="備註">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span>`)}
+      </div>${ferr('limit')}`)}
+    ${sec('備註', `<textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：限平日晚餐" aria-label="備註">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span>`, '選填')}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="3">下一步：預覽</button>')}
   </div>`;
 }

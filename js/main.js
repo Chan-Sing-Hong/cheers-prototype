@@ -20,6 +20,8 @@ document.getElementById('reset').addEventListener('click', () => {
 setMode(sessionStorage.getItem('cheers.mode') || 'landing');
 // 記住使用者正在操作哪一端，提示訊息就顯示在那一端
 ['pointerdown', 'focusin'].forEach((ev) => document.addEventListener(ev, (e) => { const a = e.target.closest && e.target.closest('.app'); if (a) lastSide = a.id; }, true));
+// 數字欄位（贈品價值、最低消費、限量份數…）：滑鼠滾輪不改數字，改成照常捲動頁面
+document.addEventListener('wheel', (e) => { const t = e.target; if (t instanceof HTMLInputElement && t.type === 'number' && t === document.activeElement) t.blur(); }, { passive: true });
 bindConsumer();
 bindMerchant();
 renderAll(true);
