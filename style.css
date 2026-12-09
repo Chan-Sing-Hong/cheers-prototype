@@ -42,6 +42,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+html { scrollbar-gutter: stable; }
 body { font-family: var(--font); color: var(--text); background: var(--stage); -webkit-font-smoothing: antialiased; font-size: 13px; line-height: 1.5; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
@@ -94,7 +95,7 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 /* ===== App 骨架 ===== */
 .app { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
 .statusbar { display: flex; justify-content: space-between; padding: 12px 24px 4px; font-size: 13px; font-weight: 700; flex-shrink: 0; }
-.view { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.view { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; } /* 預留細捲軸的位置：內容變長出現捲軸時畫面不左右跳 */
 .page { padding: 12px 24px 32px; display: flex; flex-direction: column; gap: 16px; }
 .page.tight { gap: 12px; }
 .page.center { align-items: center; text-align: center; padding-top: 40px; }
@@ -317,7 +318,7 @@ details.table td:last-child, details.table th:last-child { text-align: right; }
 
 /* ===== 底部面板、提示 ===== */
 .overlay { position: absolute; inset: 0; z-index: 20; background: var(--scrim); display: flex; align-items: flex-end; }
-.sheet { width: 100%; max-height: 88%; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.sheet { width: 100%; max-height: 88%; overflow-y: auto; scrollbar-gutter: stable; background: var(--surface); border-radius: 16px 16px 0 0; padding: 12px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
 .sheet .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--border); align-self: center; }
 .opt { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 60px; padding: 8px 12px; border-radius: var(--r-ctl); width: 100%; }
 .opt[aria-pressed="true"] { background: var(--hl); }
@@ -589,8 +590,15 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 #merchant .input, #merchant .select, #merchant .textarea, #merchant .affix > span, #merchant .num-step b { font-size: 16px; }
 #merchant .affix > .input { padding-left: 52px; }
 #merchant .num-step button { font-size: 18px; }
-#merchant .cond-tog { min-height: 48px; }
+#merchant .cond-tog { min-height: 44px; }
 #merchant .cond-sum { font-size: 14px; }
 #merchant .check { min-height: 44px; }
 #merchant .dates .cap { font-size: 14px; font-weight: 500; } /* 開始／結束與其他欄位標籤同級 */
 #merchant .cond-split .select { padding: 0 8px 0 12px; } /* 總金額／每人 只有 3 個字，格子縮小，留空間給金額 */
+#merchant .tabbar button { font-size: 12px; }          /* 分頁列標籤＝說明級 */
+#merchant .toast { font-size: 14px; }
+#merchant .howto b { font-size: 14px; }
+#merchant .num { font-size: 23px; line-height: 1.3; }  /* 數據大字與頁標題同級，不再多一種字級 */
+#merchant .cam-hint { font-size: 14px; }
+#merchant .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px; } /* 16px 日期放不下兩欄時改上下排，不截字 */
+#merchant .dates .input { padding: 0 12px; }
