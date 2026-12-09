@@ -648,3 +648,6 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 /* 優惠活動頁：標題列與狀態分頁一組（間距 12），卡片上下內距 12，讓第二張卡片和底部欄之間留出空隙 */
 .deals-page { padding-top: 8px; gap: 12px; } /* 標題列、分頁、卡片之間 12，卡片內距 12，第二張卡片和底部欄之間留 ≥ 32 */
 .deals-page > .card { padding: 12px 16px; }
+/* iOS Safari 的日期欄有內建最小寬度會撐出外框：強制填滿格子、文字靠左 */
+#merchant .dates .input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; text-align: left; display: flex; align-items: center; }
+#merchant .dates .input::-webkit-date-and-time-value { text-align: left; margin: 0; }
