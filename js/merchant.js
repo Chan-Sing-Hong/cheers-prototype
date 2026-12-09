@@ -221,6 +221,7 @@ function openForm(id, copy) {
   M.draft.conds = M.draft.conds.map((c) => (/^需身分驗證（/.test(c) ? '需身分驗證' : c)); // 之前版本存過「需身分驗證（壽星本人）」，統一回一般條件
   M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
+  M.minOn = +M.draft.minSpend > 0; // 最低消費：有金額就預設勾選展開
   mGo('form');
 }
 
@@ -243,7 +244,8 @@ function validateDraft(step) {
   }
   if (step !== 1) {
     if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
-    if (d.minSpend !== '' && d.minSpend != null && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數，不限就留空';
+    if (M.minOn && (d.minSpend === '' || d.minSpend == null)) e.minSpend = '請填最低消費金額，或取消勾選「最低消費」';
+    else if (M.minOn && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數';
     if (!d.from || !d.to) e.date = '請選開始和結束日期';
     else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
     else if (d.to < today()) e.date = '結束日期已經過了';
@@ -320,12 +322,11 @@ function mFormCond() {
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
-      <div class="field"><span class="label" id="min-l">最低消費（選填）</span>
+      ${condItem('dMin', M.minOn, '最低消費', 'min-field', `
         <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        ${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', `aria-labelledby="min-l" ${inv('minSpend')}`)}</div>${ferr('minSpend')}</div>
-      <div class="field"><span class="label" id="group-l">多人同行（選填）</span>
-        <div class="row between"><span class="cap">${g ? `需 ${g} 人一起到店` : '不限人數'}</span>
-        <div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div></div>
+        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '例如 1000', inv('minSpend'))}</div>${ferr('minSpend')}`)}
+      ${condItem('dGroup', !!g, '多人同行', 'group-field', `
+        <div class="row between"><span class="label" id="group-l">同行人數</span><div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${g <= GROUP_MIN ? 'disabled' : ''}>−</button><b aria-live="polite">${g} 人</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`)}
       ${condItem('dLimit', d.limit != null, '限量，送完為止', 'limit-field', `
         <div class="row between"><label for="f-limit" class="label">限量份數</label><div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit ?? '')}" placeholder="500" ${inv('limit')}><span>份</span></div></div>${ferr('limit')}`)}
       <div class="field"><span class="label">其他條件</span>
@@ -667,7 +668,9 @@ const M_ACT = {
     const v = M.customCond.trim(); if (!v) { mEl().querySelector('[data-mbind="d:custom"]').focus(); return; }
     if (!M.draft.conds.includes(v)) M.draft.conds.push(v); M.customCond = ''; M.dirty = true; renderM();
   },
-  dGroupN: (id) => { const n = groupOf(M.draft) + +id; setGroup(n < GROUP_MIN ? (+id > 0 ? GROUP_MIN : 0) : Math.min(GROUP_MAX, n)); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
+  dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
+  dGroup: () => { const had = groupOf(M.draft); setGroup(had ? 0 : GROUP_MIN); if (!had) mEl().querySelector('[data-act="dGroupN"][data-id="1"]').focus(); },
+  dGroupN: (id) => { setGroup(Math.min(GROUP_MAX, Math.max(GROUP_MIN, groupOf(M.draft) + +id))); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
   dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
