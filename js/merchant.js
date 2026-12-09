@@ -54,7 +54,7 @@ function mLanding() {
   return `<div class="page">
     <div class="row between"><b>🎉 小預算，大生日！ <span class="cap">商家版</span></b>
       ${M.authed ? backBtn('‹ 回到我的') : '<button type="button" class="link" data-act="login">登入</button>'}</div>
-    <div class="cover" style="height:200px;background-image:url('assets/hotpot.png')">
+    <div class="cover hero" style="height:200px;background-image:url('assets/hotpot.png')">
       <div class="cover-txt"><b>讓壽星、情侶、家庭<br>選在你的店慶祝</b></div>
     </div>
     <button type="button" class="btn" data-act="regStart">免費加入，開始上架優惠</button>
@@ -472,7 +472,7 @@ function mRedeem() {
     <div class="field"><label for="rd-code" class="sr-only">4 位數號碼</label>
       <div class="row"><input id="rd-code" class="input code-input grow" inputmode="numeric" maxlength="4" autocomplete="off" data-mbind="rd:code" value="${esc(r.code)}" placeholder="····" ${r.error ? 'aria-invalid="true" aria-describedby="rd-err"' : ''}><button type="button" class="btn" style="width:auto;padding:0 20px" data-act="rdLookup">查詢</button></div>
       ${r.error ? `<div class="errbox" id="rd-err" role="alert"><div class="t">✕ ${esc(r.error[0])}</div>${esc(r.error[1])}</div>` : ''}</div>
-    <div class="demo"><span class="cap">示範號碼（點一下帶入）</span><div class="pills">${demoCodes.map(([code, t]) => `<button type="button" class="pill" data-act="rdDemo" data-id="${code}">${code}・${esc(t)}</button>`).join('')}</div></div>
+    <div class="demo"><span class="cap">示範號碼（點一下帶入）</span><div class="pills demo-grid">${demoCodes.map(([code, t]) => `<button type="button" class="pill" data-act="rdDemo" data-id="${code}">${code}・${esc(t)}</button>`).join('')}</div></div>
     ${todayList()}
   </div>`;
 }
