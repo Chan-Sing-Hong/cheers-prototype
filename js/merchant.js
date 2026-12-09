@@ -271,6 +271,9 @@ function formHead(cur) {
     ${errs.length ? `<div class="errbox" role="alert" tabindex="-1"><div class="t">有 ${errs.length} 個地方要修改</div>${errs.map(([k, v]) => `<button type="button" class="link" data-act="focusField" data-id="${FIELD_ID[k]}" style="display:block;min-height:44px">• ${esc(v)}</button>`).join('')}</div>` : ''}`;
 }
 
+// 日期顯示固定成 2026/12/09（三），不受瀏覽器語系影響（英文 Chrome 會顯示 09-Dec-2026）
+const dateTxt = (v) => { if (!v) return '<span class="ph">年 / 月 / 日</span>'; const [y, m, dd] = v.split('-'); const w = '日一二三四五六'[new Date(+y, +m - 1, +dd).getDay()]; return `${y}/${m}/${dd}（${w}）`; };
+
 // 表單區塊：標題＋內容的卡片，讓欄位分組、版面好掃讀
 const sec = (title, body, hint = '') => `<section class="fsec"><div class="fsec-h"><h2 class="fsec-t">${title}</h2>${hint ? `<span class="cap">${hint}</span>` : ''}</div>${body}</section>`;
 const ntd = (id, bind, val, ph, extra = '') => `<div class="affix"><span aria-hidden="true">NT$</span><input id="${id}" class="input" type="number" inputmode="numeric" min="0" data-mbind="${bind}" value="${esc(val ?? '')}" placeholder="${ph}" ${extra}></div>`;
@@ -331,7 +334,7 @@ function mFormCond() {
       <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><div class="row between"><label for="f-worth" class="label">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label><span class="help" id="worth-help">顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」</span></div>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '例如 150' : '例如 300', 'aria-describedby="worth-help"')}</div>
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用期間', `<div class="field">
-        <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${M.dateBad !== 'to' ? inv('date') : ''}></label><label><span class="cap">結束</span><input id="f-to" type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${M.dateBad !== 'from' ? inv('date') : ''}></label></div>${ferr('date')}</div>`)}
+        <div class="dates"><label><span class="cap">開始</span><span class="date-wrap"><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${M.dateBad !== 'to' ? inv('date') : ''}><span class="date-txt" id="dt-from" aria-hidden="true">${dateTxt(d.from)}</span></span></label><label><span class="cap">結束</span><span class="date-wrap"><input id="f-to" type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${M.dateBad !== 'from' ? inv('date') : ''}><span class="date-txt" id="dt-to" aria-hidden="true">${dateTxt(d.to)}</span></span></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
       ${condItem('min', '最低消費', minSum(d), `
         <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -775,6 +778,7 @@ function onMInput(e) {
   if (ns === 'd') {
     if (k === 'custom') { M.customCond = t.value; return; }
     M.draft[k] = t.value; M.dirty = true;
+    if (k === 'from' || k === 'to') { const dt = mEl().querySelector('#dt-' + k); if (dt) dt.innerHTML = dateTxt(t.value); }
     if (k === 'title') { M.autoTitle = isAutoTitle(t.value) && t.value.trim() === autoTitleOf(M.draft.type || ''); const h = mEl().querySelector('#title-hint'); if (h) h.innerHTML = titleHint(M.draft); }
     if (k === 'gift') { // 減免內容寫了「折 N 元」就隱藏可省金額欄位
       const auto = !!giftSaving(M.draft);
