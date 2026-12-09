@@ -241,8 +241,6 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .cond-item.on .cond-box { background: var(--hl); border-color: var(--hl); color: var(--text); }
 .cond-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
 .cond-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
-.cond-body .seg { border: 1px solid var(--line); padding: 2px; }
-.cond-body .seg button { min-height: 40px; }
 .fsec .cond-item + .cond-item { margin-top: -8px; } /* 條件列之間 8px，與其他群組的 16px 分開 */
 .num-step { display: flex; align-items: center; gap: 8px; }
 .num-step button { width: 44px; height: 44px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); font-size: 18px; color: var(--text); }
@@ -575,3 +573,21 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .lp-txt b { font-size: 17px; }
 .lp-txt span { font-size: 12px; color: var(--text-2); line-height: 1.6; }
 .lp-chev { font-size: 22px; color: var(--text-2); }
+
+/* =========================================================
+   商家端字級與控制項規範（5 級字級、控制項一律 44px 高）
+   12 說明・標籤小字｜14 內文・按鈕・選項｜16 輸入框・主要按鈕・數值｜18 區塊標題｜23 頁標題
+   輸入框 16px：iOS Safari 小於 16px 聚焦時會自動放大畫面
+   ========================================================= */
+#merchant { font-size: 14px; }
+#merchant .btn { font-size: 16px; }
+#merchant .btn.small, #merchant .link, #merchant .pill, #merchant .seg button, #merchant .check,
+#merchant .cond-tog, #merchant .tip, #merchant .warnbox, #merchant .errbox, #merchant .list > *,
+#merchant .days button, #merchant .icon-btn { font-size: 14px; }
+#merchant .field > label, #merchant .field > .label, #merchant .cond-body .label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+#merchant .input, #merchant .select, #merchant .textarea, #merchant .affix > span, #merchant .num-step b { font-size: 16px; }
+#merchant .affix > .input { padding-left: 52px; }
+#merchant .num-step button { font-size: 18px; }
+#merchant .cond-tog { min-height: 44px; }
+#merchant .check { min-height: 44px; }
+#merchant .dates .cap { font-size: 14px; font-weight: 500; } /* 開始／結束與其他欄位標籤同級 */

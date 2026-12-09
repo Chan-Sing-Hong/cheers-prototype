@@ -319,12 +319,13 @@ function mFormCond() {
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
-    ${sec('最低消費', `<div class="field">
-        <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}</div>${ferr('minSpend')}</div>`, '選填')}
-    ${sec('多人同行', `<div class="row between"><span class="cap" id="group-l">${g ? `需 ${g} 人一起到店` : '不限人數'}</span>
-        <div class="num-step" role="group" aria-label="同行人數"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`, '選填')}
     ${sec('使用條件', `
+      <div class="field"><span class="label" id="min-l">最低消費（選填）</span>
+        <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', `aria-labelledby="min-l" ${inv('minSpend')}`)}</div>${ferr('minSpend')}</div>
+      <div class="field"><span class="label" id="group-l">多人同行（選填）</span>
+        <div class="row between"><span class="cap">${g ? `需 ${g} 人一起到店` : '不限人數'}</span>
+        <div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div></div>
       ${condItem('dLimit', d.limit != null, '限量，送完為止', 'limit-field', `
         <div class="row between"><label for="f-limit" class="label">限量份數</label><div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit ?? '')}" placeholder="500" ${inv('limit')}><span>份</span></div></div>${ferr('limit')}`)}
       <div class="field"><span class="label">其他條件</span>
