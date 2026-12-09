@@ -218,7 +218,7 @@ function openForm(id, copy) {
     if (copy) Object.assign(M.draft, { id: uid('d'), status: 'draft', from: '', to: '', reason: '', submittedAt: null, base: blankStats(), left: null });
   } else M.draft = D({ id: uid('d'), store: MY, title: '', type: '', from: today(), to: '', status: 'draft' });
   M.draft.limit = M.draft.limit == null ? null : String(M.draft.limit);
-  M.draft.conds = M.draft.conds.map((c) => (c === '需身分驗證' ? `需身分驗證（${ID_WHO[0]}）` : c)); // 舊資料沒寫誰要驗證，預設壽星本人
+  M.draft.conds = M.draft.conds.map((c) => (/^需身分驗證（/.test(c) ? '需身分驗證' : c)); // 之前版本存過「需身分驗證（壽星本人）」，統一回一般條件
   M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
   mGo('form');
@@ -300,15 +300,6 @@ function setGroup(n) {
   M.dirty = true; renderM();
 }
 
-// 需身分驗證：存成「需身分驗證（壽星本人／所有人）」條件
-const ID_RE = /^需身分驗證/; const ID_WHO = ['壽星本人', '所有人'];
-const idOf = (d) => { const c = d.conds.find((x) => ID_RE.test(x)); return c ? (ID_WHO.find((w) => c.includes(w)) || ID_WHO[0]) : ''; };
-function setId(w) {
-  const c = M.draft.conds; const t = `需身分驗證（${w}）`;
-  M.draft.conds = !w ? c.filter((x) => !ID_RE.test(x)) : c.some((x) => ID_RE.test(x)) ? c.map((x) => (ID_RE.test(x) ? t : x)) : [...c.filter((x) => GROUP_RE.test(x)), t, ...c.filter((x) => !GROUP_RE.test(x))];
-  M.dirty = true; renderM();
-}
-
 // 可展開的條件：勾選列＋選取後才出現的細項，細項緊貼在自己的條件底下
 const condItem = (act, on, label, id, body) => `<div class="cond-item${on ? ' on' : ''}">
   <button type="button" class="cond-tog" data-act="${act}" aria-pressed="${on}" ${on ? `aria-controls="${id}"` : ''}><span class="cond-box" aria-hidden="true">${on ? '✓' : ''}</span>${label}</button>
@@ -317,8 +308,7 @@ const condItem = (act, on, label, id, body) => `<div class="cond-item${on ? ' on
 /* STEP 02 設定優惠條件：內容・期間・條件・備註 */
 function mFormCond() {
   const d = M.draft;
-  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c) && !GROUP_RE.test(c) && !ID_RE.test(c));
-  const idw = idOf(d);
+  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c) && !GROUP_RE.test(c));
   const g = groupOf(d);
   return `<div class="page form-page">
     ${formHead(2)}
@@ -335,8 +325,6 @@ function mFormCond() {
     ${sec('多人同行', `<div class="row between"><span class="cap" id="group-l">${g ? `需 ${g} 人一起到店` : '不限人數'}</span>
         <div class="num-step" role="group" aria-label="同行人數"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`, '選填')}
     ${sec('使用條件', `
-      ${condItem('dId', !!idw, '需身分驗證', 'id-field', `
-        <div class="seg" role="group" aria-label="誰要出示證件">${ID_WHO.map((w) => `<button type="button" data-act="dIdWho" data-id="${w}" aria-pressed="${idw === w}">${w}</button>`).join('')}</div>`)}
       ${condItem('dLimit', d.limit != null, '限量，送完為止', 'limit-field', `
         <div class="row between"><label for="f-limit" class="label">限量份數</label><div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit ?? '')}" placeholder="500" ${inv('limit')}><span>份</span></div></div>${ferr('limit')}`)}
       <div class="field"><span class="label">其他條件</span>
@@ -679,8 +667,6 @@ const M_ACT = {
     if (!M.draft.conds.includes(v)) M.draft.conds.push(v); M.customCond = ''; M.dirty = true; renderM();
   },
   dGroupN: (id) => { const n = groupOf(M.draft) + +id; setGroup(n < GROUP_MIN ? (+id > 0 ? GROUP_MIN : 0) : Math.min(GROUP_MAX, n)); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
-  dId: () => { const had = idOf(M.draft); setId(had ? '' : ID_WHO[0]); if (!had) mEl().querySelector('[data-act="dIdWho"][aria-pressed="true"]').focus(); },
-  dIdWho: (id) => { setId(id); mEl().querySelector(`[data-act="dIdWho"][data-id="${id}"]`).focus(); },
   dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
