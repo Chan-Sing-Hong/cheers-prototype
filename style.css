@@ -582,28 +582,25 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .lp-chev { font-size: 22px; color: var(--text-2); }
 
 /* =========================================================
-   商家端字級與控制項規範（5 級字級、控制項一律 44px 高）
-   12 說明・標籤小字｜14 內文・按鈕・選項｜16 輸入框・主要按鈕・數值｜18 區塊標題｜23 頁標題
-   輸入框 16px：iOS Safari 小於 16px 聚焦時會自動放大畫面
+   商家端字級與控制項（對齊消費者端）
+   與消費者端一致：12 標籤・選項按鈕・說明｜13 內文・小按鈕・連結｜15 主要按鈕・輸入框｜18 區塊標題｜23 頁標題
    ========================================================= */
-#merchant { font-size: 14px; }
-#merchant .btn { font-size: 16px; }
-#merchant .btn.small, #merchant .link, #merchant .pill, #merchant .seg button, #merchant .check,
+#merchant { font-size: 13px; }
+#merchant .pill, #merchant .seg button { font-size: 12px; } /* 與消費者端選項按鈕同 */
+#merchant .btn.small, #merchant .link, #merchant .check,
 #merchant .cond-tog, #merchant .tip, #merchant .warnbox, #merchant .errbox, #merchant .list > *,
-#merchant .days button, #merchant .icon-btn { font-size: 14px; }
-#merchant .field > label, #merchant .field > .label, #merchant .cond-body .label { font-size: 14px; font-weight: 500; color: var(--text-2); }
-#merchant .input, #merchant .select, #merchant .textarea, #merchant .affix > span, #merchant .num-step b { font-size: 16px; }
-#merchant .affix > .input { padding-left: 52px; }
+#merchant .days button { font-size: 13px; }
+#merchant .field > label, #merchant .field > .label, #merchant .cond-body .label { font-size: 12px; font-weight: 400; color: var(--text-2); }
+#merchant .input, #merchant .select, #merchant .textarea, #merchant .affix > span, #merchant .num-step b { font-size: 15px; }
+#merchant .input, #merchant .select { min-height: 46px; padding: 0 12px; } /* 與消費者端輸入框同：15px、46 高 */
+#merchant .code-input { font-size: 23px; min-height: 52px; } /* 核銷號碼大字維持原樣 */
+#merchant .affix > .input { padding-left: 48px; }
 #merchant .num-step button { font-size: 18px; }
 #merchant .cond-tog { min-height: 44px; }
-#merchant .cond-sum { font-size: 14px; }
+#merchant .cond-sum { font-size: 13px; }
 #merchant .check { min-height: 44px; }
-#merchant .dates .cap { font-size: 14px; font-weight: 500; } /* 開始／結束與其他欄位標籤同級 */
+#merchant .dates .cap { font-size: 12px; font-weight: 400; } /* 開始／結束與其他欄位標籤同級 */
 #merchant .cond-split .select { padding: 0 4px 0 10px; } /* 總金額／每人 只有 3 個字，格子縮小，留空間給金額 */
-#merchant .toast { font-size: 14px; }
-#merchant .howto b { font-size: 14px; }
-#merchant .num { font-size: 23px; line-height: 1.3; }  /* 數據大字與頁標題同級，不再多一種字級 */
-#merchant .cam-hint { font-size: 14px; }
 #merchant .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px; } /* 16px 日期放不下兩欄時改上下排，不截字 */
 #merchant .dates .input { padding: 0 12px; }
 #merchant .cond-body .label { white-space: nowrap; }
@@ -618,7 +615,7 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .cond-chk { width: auto; flex: 1; min-width: 0; justify-content: flex-start; gap: 12px; padding: 0 8px 0 12px; text-align: left; color: var(--text); }
 .cond-label { font-weight: 500; white-space: nowrap; }
 .cond-tog { flex: 0 0 auto; gap: 8px; padding: 0 12px; justify-content: flex-end; }
-#merchant .cond-chk { font-size: 14px; min-height: 44px; }
+#merchant .cond-chk { font-size: 13px; min-height: 44px; }
 
 /* 活動類型兩欄，「家庭聚餐」不折行 */
 .fsec .pills.two-col { grid-template-columns: repeat(2, 1fr); }
@@ -644,7 +641,7 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 .stepper .sn { padding: 2px 8px; }
 .stepper b { padding: 4px 8px; }
 .form-foot .foot-check { min-height: 36px; margin: -4px 0 4px; }
-#merchant .field > .row > .label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+#merchant .field > .row > .label { font-size: 12px; font-weight: 400; color: var(--text-2); }
 /* 優惠活動狀態分頁：與消費者端「生日優惠／節慶優惠／地圖模式」同樣式（12px 字、間距 12） */
 #merchant .pills.fit[aria-label="活動狀態"] { gap: 12px; }
-#merchant .pills.fit[aria-label="活動狀態"] .pill { font-size: 12px; padding: 0 8px; }
+#merchant .pills.fit[aria-label="活動狀態"] .pill { padding: 0 8px; }
