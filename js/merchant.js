@@ -486,11 +486,15 @@ function mMe() {
   const s = myStore();
   const row = (k, v) => `<div style="align-items:flex-start"><span class="cap" style="flex-shrink:0;width:64px">${k}</span><span style="flex:1;text-align:right">${v}</span></div>`;
   return `<div>${cover(s)}</div><div class="page">
-    <div class="row between"><h1 class="h1">我的店家</h1><div class="row"><button type="button" class="btn small secondary" data-act="editStore">✎ 編輯</button><button type="button" class="btn small secondary" data-act="sheet" data-id="account" aria-label="更多：切換身份、登出" style="padding:0 12px">⋯</button></div></div>
+    <div class="row between"><h1 class="h1">我的店家</h1><button type="button" class="btn small secondary" data-act="editStore">✎ 編輯</button></div>
     <div class="list">
       ${row('店名', esc(s.name))}${row('類別', esc(s.cat))}${row('地址', esc(s.address))}${row('電話', esc(s.phone))}
       ${row('營業時間', hoursHtml(s.hours))}${row('招牌菜', esc((s.signature || []).join('、')) || '—')}${row('介紹', esc(s.intro) || '—')}
     </div>
+    <section class="stack">
+      <button type="button" class="btn secondary" data-act="switchRole">切換身份</button>
+      <button type="button" class="btn secondary" data-act="logout">登出</button>
+    </section>
 
   </div>`;
 }
@@ -582,9 +586,6 @@ function sheetRender() {
     return sheetHtml('修改照片上的大字', `<div class="field"><label for="f-short">大字（最多 4 字）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(autoShort(d))}"></div>
       <div class="actions two-btn"><button type="button" class="btn secondary" data-act="shortAuto">改回自動</button><button type="button" class="btn" data-act="closeSheet">完成</button></div>`,
     `沒填會自動顯示「${esc(autoShort(d))}」。`);
-  }
-  if (sh.k === 'account') {
-    return sheetHtml('帳號', `<div class="stack"><button type="button" class="btn secondary" data-act="switchRole">切換身份</button><button type="button" class="btn secondary" data-act="logout">登出</button><button type="button" class="link" data-act="closeSheet" style="align-self:center">取消</button></div>`);
   }
   if (sh.k === 'end') {
     const d = dealOf(sh.id);
