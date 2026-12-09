@@ -221,7 +221,7 @@ function openForm(id, copy) {
   M.draft.conds = M.draft.conds.map((c) => (/^需身分驗證（/.test(c) ? '需身分驗證' : c)); // 之前版本存過「需身分驗證（壽星本人）」，統一回一般條件
   M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
-  M.minOn = +M.draft.minSpend > 0; // 最低消費：有金額就預設勾選展開
+  M.condOpen = {}; // 使用條件的展開狀態，預設全部收合（右側摘要看得到目前設定）
   mGo('form');
 }
 
@@ -244,8 +244,7 @@ function validateDraft(step) {
   }
   if (step !== 1) {
     if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
-    if (M.minOn && (d.minSpend === '' || d.minSpend == null)) e.minSpend = '請填最低消費金額，或取消勾選「最低消費」';
-    else if (M.minOn && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數';
+    if (d.minSpend !== '' && d.minSpend != null && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數，不限就留空';
     if (!d.from || !d.to) e.date = '請選開始和結束日期';
     else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
     else if (d.to < today()) e.date = '結束日期已經過了';
@@ -302,10 +301,13 @@ function setGroup(n) {
   M.dirty = true; renderM();
 }
 
-// 可展開的條件：勾選列＋選取後才出現的細項，細項緊貼在自己的條件底下
-const condItem = (act, on, label, id, body) => `<div class="cond-item${on ? ' on' : ''}">
-  <button type="button" class="cond-tog" data-act="${act}" aria-pressed="${on}" ${on ? `aria-controls="${id}"` : ''}><span class="cond-box" aria-hidden="true">${on ? '✓' : ''}</span>${label}</button>
-  ${on ? `<div class="cond-body" id="${id}">${body}</div>` : ''}</div>`;
+// 可展開的條件：點標題列展開／收合設定（不是勾選）；右側摘要顯示目前設定，有設定時外框變黃
+const condItem = (k, label, sum, body) => { const open = !!M.condOpen[k]; const set = sum !== '不限';
+  return `<div class="cond-item${set ? ' on' : ''}">
+  <button type="button" class="cond-tog" data-act="condOpen" data-id="${k}" aria-expanded="${open}" aria-controls="cond-${k}"><span class="grow">${label}</span><span class="cond-sum" id="sum-${k}">${sum}</span><span class="cond-chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button>
+  <div class="cond-body" id="cond-${k}" ${open ? '' : 'hidden'}>${body}</div></div>`; };
+const minSum = (d) => (+d.minSpend > 0 ? `${d.minPer === 'person' ? '每人' : '總額'} NT$${d.minSpend}` : '不限');
+const limitSum = (d) => (+d.limit > 0 ? `${d.limit} 份` : '不限');
 
 /* STEP 02 設定優惠條件：內容・期間・條件・備註 */
 function mFormCond() {
@@ -322,17 +324,17 @@ function mFormCond() {
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
-      ${condItem('dMin', M.minOn, '最低消費', 'min-field', `
+      ${condItem('min', '最低消費', minSum(d), `
         <div class="cond-split"><select class="select" data-mbind="d:minPer" aria-label="最低消費計算方式">${[['total', '總金額'], ['person', '每人']].map(([v, l]) => `<option value="${v}" ${(d.minPer === 'person' ? 'person' : 'total') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '例如 1000', inv('minSpend'))}</div>${ferr('minSpend')}`)}
-      ${condItem('dGroup', !!g, '多人同行', 'group-field', `
-        <div class="row between"><span class="label" id="group-l">同行人數</span><div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${g <= GROUP_MIN ? 'disabled' : ''}>−</button><b aria-live="polite">${g} 人</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`)}
-      ${condItem('dLimit', d.limit != null, '限量，送完為止', 'limit-field', `
-        <div class="row between"><label for="f-limit" class="label">限量份數</label><div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit ?? '')}" placeholder="500" ${inv('limit')}><span>份</span></div></div>${ferr('limit')}`)}
-      <div class="field"><span class="label">其他條件</span>
+        <label for="f-min" class="sr-only">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}</div>${ferr('minSpend')}`)}
+      ${condItem('group', '多人同行', g ? `${g} 人` : '不限', `
+        <div class="row between"><span class="label" id="group-l">同行人數</span><div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${!g ? 'disabled' : ''}>−</button><b aria-live="polite">${g ? `${g} 人` : '不限'}</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>`)}
+      ${condItem('limit', '限量，送完為止', limitSum(d), `
+        <div class="row between"><label for="f-limit" class="label">限量份數</label><div class="row"><input id="f-limit" class="input" style="width:112px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit ?? '')}" placeholder="不限" ${inv('limit')}><span>份</span></div></div>${ferr('limit')}`)}
+      <div class="field"><span class="label">其他條件（可複選）</span>
         <div class="pills" role="group" aria-label="其他條件">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
           ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
-        <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 自訂</button></div></div>`, '可複選')}
+        <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 自訂</button></div></div>`)}
     ${sec('備註', `<textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：限平日晚餐" aria-label="備註">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span>`, '選填')}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="3">下一步：預覽</button>')}
   </div>`;
@@ -668,10 +670,8 @@ const M_ACT = {
     const v = M.customCond.trim(); if (!v) { mEl().querySelector('[data-mbind="d:custom"]').focus(); return; }
     if (!M.draft.conds.includes(v)) M.draft.conds.push(v); M.customCond = ''; M.dirty = true; renderM();
   },
-  dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
-  dGroup: () => { const had = groupOf(M.draft); setGroup(had ? 0 : GROUP_MIN); if (!had) mEl().querySelector('[data-act="dGroupN"][data-id="1"]').focus(); },
-  dGroupN: (id) => { setGroup(Math.min(GROUP_MAX, Math.max(GROUP_MIN, groupOf(M.draft) + +id))); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
-  dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
+  condOpen: (k) => { M.condOpen[k] = !M.condOpen[k]; renderM(); const f = mEl().querySelector(`[data-act="condOpen"][data-id="${k}"]`); f && f.focus(); },
+  dGroupN: (id) => { const n = groupOf(M.draft) + +id; setGroup(n < GROUP_MIN ? (+id > 0 ? GROUP_MIN : 0) : Math.min(GROUP_MAX, n)); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
   discard: () => { M.dirty = false; M.sheet = null; mBack(); },
@@ -762,6 +762,11 @@ function onMInput(e) {
       const auto = !!giftSaving(M.draft);
       const wf = mEl().querySelector('#worth-field'); if (wf) wf.hidden = auto;
       const wa = mEl().querySelector('#worth-auto'); if (wa) { wa.hidden = !auto; wa.textContent = worthHint(M.draft); }
+    }
+    if (k === 'limit' && t.value === '') M.draft.limit = null;
+    if (k === 'minSpend' || k === 'minPer' || k === 'limit') { // 即時更新標題列摘要與黃框
+      const ck = k === 'limit' ? 'limit' : 'min'; const sum = ck === 'limit' ? limitSum(M.draft) : minSum(M.draft);
+      const el = mEl().querySelector(`#sum-${ck}`); if (el) { el.textContent = sum; el.closest('.cond-item').classList.toggle('on', sum !== '不限'); }
     }
     if (k === 'note') mEl().querySelector('#note-count').textContent = `${t.value.length} / 100`;
     if (k === 'from') { const to = mEl().querySelector('[data-mbind="d:to"]'); if (to) to.min = t.value; }
