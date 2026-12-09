@@ -236,8 +236,13 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .dates .input { padding: 0 8px; }
 .cond-item { border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
 .cond-item.on { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl); } /* 用陰影加粗，外框寬度不變，內容不會跳動 */
-.cond-tog { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; font-size: 13px; color: var(--text); text-align: left; }
-.cond-tog .grow { font-weight: 500; }
+.cond-head { display: flex; align-items: stretch; }
+.cond-chk { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; flex-shrink: 0; padding-left: 4px; }
+.cond-box { width: 22px; height: 22px; border: 1.5px solid var(--line); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--surface); }
+.cond-item.on .cond-box { background: var(--hl); border-color: var(--hl); color: var(--text); }
+.cond-tog { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 48px; padding: 0 12px 0 4px; font-size: 13px; color: var(--text); text-align: left; }
+.cond-tog .grow { font-weight: 500; white-space: nowrap; }
+.cond-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cond-sum { color: var(--text-2); font-size: 12px; }
 .cond-item.on .cond-sum { color: var(--text); font-weight: 700; }
 .cond-chev { width: 16px; text-align: center; color: var(--text-2); }
@@ -594,7 +599,7 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 #merchant .cond-sum { font-size: 14px; }
 #merchant .check { min-height: 44px; }
 #merchant .dates .cap { font-size: 14px; font-weight: 500; } /* 開始／結束與其他欄位標籤同級 */
-#merchant .cond-split .select { padding: 0 8px 0 12px; } /* 總金額／每人 只有 3 個字，格子縮小，留空間給金額 */
+#merchant .cond-split .select { padding: 0 4px 0 10px; } /* 總金額／每人 只有 3 個字，格子縮小，留空間給金額 */
 #merchant .tabbar button { font-size: 12px; }          /* 分頁列標籤＝說明級 */
 #merchant .toast { font-size: 14px; }
 #merchant .howto b { font-size: 14px; }
@@ -604,5 +609,8 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 #merchant .dates .input { padding: 0 12px; }
 #merchant .cond-body .label { white-space: nowrap; }
 #merchant .num-step b { min-width: 56px; }
-#merchant .cond-split { grid-template-columns: 100px 1fr; }
-#merchant .cond-split .affix > .input { padding: 0 8px 0 48px; }
+#merchant .cond-split { grid-template-columns: 92px 1fr; }
+#merchant .cond-split .affix > .input { padding: 0 8px 0 44px; }
+/* 數字欄位不顯示上下箭頭：滾輪已停用，箭頭只會擠掉數字的空間 */
+#merchant input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+#merchant input[type="number"]::-webkit-outer-spin-button, #merchant input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
