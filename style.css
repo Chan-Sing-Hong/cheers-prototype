@@ -233,6 +233,10 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dates label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dates .input { padding: 0 8px; }
+.num-step { display: flex; align-items: center; gap: 8px; }
+.num-step button { width: 44px; height: 44px; border-radius: var(--r-ctl); border: 1px solid var(--line); background: var(--surface); font-size: 18px; color: var(--text); }
+.num-step button:disabled { opacity: .4; cursor: not-allowed; }
+.num-step b { min-width: 64px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
 .limit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
 /* 預覽卡片直接放在頁面上，寬度與消費者端列表相同，看到的就是客人看到的 */
 .pv-list { display: flex; flex-direction: column; gap: 8px; }

@@ -292,10 +292,20 @@ function mForm() {
   </div>`;
 }
 
+// 多人同行：存成「N 人同行」條件，消費者端與核銷清單直接沿用
+const GROUP_RE = /^(\d+) 人同行$/; const GROUP_MIN = 2; const GROUP_MAX = 20;
+const groupOf = (d) => { const c = d.conds.find((x) => GROUP_RE.test(x)); return c ? +c.match(GROUP_RE)[1] : 0; };
+function setGroup(n) {
+  const c = M.draft.conds; const t = `${n} 人同行`;
+  M.draft.conds = !n ? c.filter((x) => !GROUP_RE.test(x)) : c.some((x) => GROUP_RE.test(x)) ? c.map((x) => (GROUP_RE.test(x) ? t : x)) : [t, ...c];
+  M.dirty = true; renderM();
+}
+
 /* STEP 02 設定優惠條件：內容・期間・條件・備註 */
 function mFormCond() {
   const d = M.draft;
-  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c));
+  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c) && !GROUP_RE.test(c));
+  const g = groupOf(d);
   return `<div class="page form-page">
     ${formHead(2)}
     ${sec('優惠內容', `
@@ -307,9 +317,11 @@ function mFormCond() {
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
       <div class="field">
-      <div class="pills" role="group" aria-label="使用條件"><button type="button" class="pill" data-act="dMin" aria-pressed="${M.minOn}" aria-controls="min-field">最低消費</button>${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+      <div class="pills" role="group" aria-label="使用條件"><button type="button" class="pill" data-act="dMin" aria-pressed="${M.minOn}" aria-controls="min-field">最低消費</button><button type="button" class="pill" data-act="dGroup" aria-pressed="${!!g}" aria-controls="group-field">多人同行</button>${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
         ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
       ${M.minOn ? `<div class="field" id="min-field"><label for="f-min">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '例如 1000', inv('minSpend'))}${ferr('minSpend')}</div>` : ''}
+      ${g ? `<div class="field" id="group-field"><span class="label" id="group-l">同行人數</span>
+        <div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${g <= GROUP_MIN ? 'disabled' : ''}>−</button><b aria-live="polite">${g} 人</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>` : ''}
       <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂條件，例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
@@ -650,6 +662,8 @@ const M_ACT = {
     const v = M.customCond.trim(); if (!v) { mEl().querySelector('[data-mbind="d:custom"]').focus(); return; }
     if (!M.draft.conds.includes(v)) M.draft.conds.push(v); M.customCond = ''; M.dirty = true; renderM();
   },
+  dGroup: () => { const had = groupOf(M.draft); setGroup(had ? 0 : GROUP_MIN); if (!had) mEl().querySelector('[data-act="dGroupN"][data-id="1"]').focus(); },
+  dGroupN: (id) => { setGroup(Math.min(GROUP_MAX, Math.max(GROUP_MIN, groupOf(M.draft) + +id))); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
   dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
   dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
