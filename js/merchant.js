@@ -196,7 +196,7 @@ function mDeals() {
   const all = myDeals();
   const tab = TABS.find((t) => t[0] === M.listTab);
   const list = all.filter((d) => tab[2](statusOf(d)));
-  return `<div class="page">${cover(myStore())}
+  return `<div>${cover(myStore())}</div><div class="page">
     <div class="row between"><h1 class="h1">優惠活動</h1><button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button></div>
     <div class="pills fit" role="group" aria-label="活動狀態">${TABS.map(([k, label, fn]) => `<button type="button" class="pill" data-act="listTab" data-id="${k}" aria-pressed="${k === M.listTab}">${label} ${all.filter((d) => fn(statusOf(d))).length}</button>`).join('')}</div>
     ${list.length ? list.map(dealCard).join('') : `<div class="empty"><span class="ico" aria-hidden="true">🗂</span><b>沒有${tab[1]}的優惠</b>${M.listTab === 'live' ? '<button type="button" class="btn small" data-act="newDeal">＋ 新增優惠</button>' : ''}</div>`}
@@ -293,7 +293,7 @@ function mForm() {
       <div class="pills two-col" role="group" aria-label="活動類型" ${inv('type')}>${TYPES.map(([t, i]) => `<button type="button" class="pill" data-act="dType" data-id="${t}" aria-pressed="${d.type === t}">${i} ${t}</button>`).join('')}</div>${ferr('type')}</div>`)}
     ${sec('活動名稱', `
       <div class="field"><label for="f-title" class="sr-only">活動名稱</label><input id="f-title" class="input" data-mbind="d:title" value="${esc(d.title)}" maxlength="20" placeholder="例如：壽星同行贈送指定甜點" ${inv('title')}>${ferr('title')}<span id="title-hint" class="stack">${titleHint(d)}</span></div>`)}
-    ${sec('適用對象', `<div class="pills" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div>`)}
+    ${sec('適用對象', `<div class="pills four-col" role="group" aria-label="適用對象">${TARGETS.map((t) => `<button type="button" class="pill" data-act="dTarget" data-id="${t}" aria-pressed="${d.target === t}">${t}</button>`).join('')}</div>`)}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="2">下一步：設定優惠條件</button>')}
   </div>`;
 }
@@ -488,16 +488,12 @@ function mMe() {
   const s = myStore();
   const row = (k, v) => `<div style="align-items:flex-start"><span class="cap" style="flex-shrink:0;width:64px">${k}</span><span style="flex:1;text-align:right">${v}</span></div>`;
   return `<div>${cover(s)}</div><div class="page">
-    <h1 class="h1">我的店家</h1>
+    <div class="row between"><h1 class="h1">我的店家</h1><button type="button" class="btn small secondary" data-act="editStore">✎ 編輯</button></div>
     <div class="list">
       ${row('店名', esc(s.name))}${row('類別', esc(s.cat))}${row('地址', esc(s.address))}${row('電話', esc(s.phone))}
       ${row('營業時間', hoursHtml(s.hours))}${row('招牌菜', esc((s.signature || []).join('、')) || '—')}${row('介紹', esc(s.intro) || '—')}
     </div>
-    <button type="button" class="btn secondary" data-act="editStore">✎ 編輯店家資料</button>
-    <section class="stack">
-      <button type="button" class="btn secondary" data-act="switchRole">切換身份</button>
-      <button type="button" class="btn secondary" data-act="logout">登出</button>
-    </section>
+    <div class="two-btn"><button type="button" class="btn secondary" data-act="switchRole">切換身份</button><button type="button" class="btn secondary" data-act="logout">登出</button></div>
   </div>`;
 }
 

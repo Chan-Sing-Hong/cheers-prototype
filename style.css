@@ -632,3 +632,10 @@ h1, h2, h3, .h1, .h2, b { text-wrap: balance; }
 #merchant .check input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--line); border-radius: 6px; background: var(--surface) center / 14px no-repeat; cursor: pointer; }
 #merchant .check input[type="checkbox"]:checked { background-color: var(--hl); border-color: var(--hl); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23463b35' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 #merchant .check input[type="checkbox"]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* 一進畫面不要切到按鈕：縮小裝飾性封面、壓縮掃碼區 */
+#merchant .cover:not(.full) { height: 120px; padding: 12px 24px; border-radius: 0; } /* 店家封面：滿版、無圓角（優惠活動、我的 共用） */
+#merchant .camera { padding: 12px 20px; }
+#merchant .camera .frame.wide { width: min(220px, 100%); }
+#merchant .camera .cam-hint { margin: 4px 0 8px; }
+.fsec .pills.four-col { grid-template-columns: repeat(4, 1fr); }
