@@ -240,7 +240,7 @@ body[data-mode="landing"] .side[data-side="landing"] { display: flex; }
 .limit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
 /* 預覽卡片直接放在頁面上，寬度與消費者端列表相同，看到的就是客人看到的 */
 .pv-list { display: flex; flex-direction: column; gap: 8px; }
-.pv-big { padding: 0 4px; }
+.pv-big { padding: 0 4px; margin-top: -8px; } /* 說明緊貼在預覽卡片下方，看得出是在說這張卡 */
 .pv-detail { display: flex; flex-direction: column; gap: 8px; }
 .demo-note { margin: 0; text-align: center; }
 .form-foot { position: sticky; bottom: 0; z-index: 5; margin: auto -24px 0; padding: 12px 24px 16px; background: var(--canvas); border-top: 1px solid var(--border); box-shadow: 0 -4px 12px var(--shadow-sm); }
