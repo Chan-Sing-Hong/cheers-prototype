@@ -290,7 +290,7 @@ function mForm() {
   </div>`;
 }
 
-/* STEP 02 設定優惠條件：內容・期間・限制・備註 */
+/* STEP 02 設定優惠條件：內容・期間・條件・備註 */
 function mFormCond() {
   const d = M.draft;
   const custom = d.conds.filter((c) => !COND_PRESETS.includes(c));
@@ -303,12 +303,12 @@ function mFormCond() {
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
-    ${sec('使用限制', `
+    ${sec('使用條件', `
       <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
-      <div class="field"><span class="label">其他限制（可複選）</span>
-      <div class="pills" role="group" aria-label="其他限制">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+      <div class="field"><span class="label">其他條件（可複選）</span>
+      <div class="pills" role="group" aria-label="其他條件">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
         ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
-      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂限制，例如：不可併用" aria-label="自訂限制"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
+      <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂條件，例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
         ${d.limit != null ? `<div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit)}" placeholder="500" aria-label="限量份數" ${inv('limit')}><span>份</span></div>` : ''}
@@ -331,13 +331,16 @@ function mPreview() {
       ${dCard(pd, true)}
       <div class="row between pv-big"><span class="cap">照片上的大字：「${esc(shortOf(pd))}」${pd.short ? '' : '（自動產生）'}</span><button type="button" class="link" data-act="sheet" data-id="short">修改大字</button></div>
     </div>
-    ${sec('點進優惠詳情', `<div class="pv-detail">
+    <div class="pv-list">
+      <div class="fsec-h"><h2 class="fsec-t">優惠詳情</h2><span class="cap">點進優惠後的樣子</span></div>
+      <div class="fsec pv-detail">
         <b class="h2">${esc(d.title)}</b>
         <div class="cx-gift">${giftIco(d)} ${esc(giftText(d))}${valueOf(pd) ? `<span class="cx-cap">（${esc(valueOf(pd))}）</span>` : ''}</div>
         <span class="cap">適合${esc(d.target)}・${ymd(d.from)} – ${ymd(d.to)}${pd.limit ? `・限量 ${pd.limit} 份` : ''}</span>
         <b>使用條件</b>${conds.length ? `<ul class="ul">${conds.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '<span class="cap">沒有條件</span>'}
         ${d.note ? `<span class="cap">備註：${esc(d.note)}</span>` : ''}
-      </div>`)}
+      </div>
+    </div>
     ${sec('提醒設定', `<label class="check"><input type="checkbox" data-act="dNotify" ${d.notify !== false ? 'checked' : ''}>發布後通知關注者</label>
       <span class="help">${fans} 位關注「${esc(myStore().name)}」的客人會收到「新優惠」推播。${isLiveEdit() ? '修改上架中的優惠時，只有勾選才會再通知一次。' : ''}</span>`)}
     <p class="cap demo-note">示範模式：發布後立即通過審核並上架，消費者端馬上看得到。</p>
