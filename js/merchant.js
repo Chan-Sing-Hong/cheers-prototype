@@ -220,6 +220,7 @@ function openForm(id, copy) {
   M.draft.limit = M.draft.limit == null ? null : String(M.draft.limit);
   M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
+  M.minOn = +M.draft.minSpend > 0; // 最低消費標籤：有金額就預設展開
   mGo('form');
 }
 
@@ -242,7 +243,8 @@ function validateDraft(step) {
   }
   if (step !== 1) {
     if (!d.gift.trim()) e.gift = d.mode === '送' ? '請填要送什麼，例如：手工甜點一份' : '請填減免內容，例如：雙人套餐折 300 元';
-    if (d.minSpend !== '' && d.minSpend != null && !(+d.minSpend >= 0 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 0 以上的整數，或留空';
+    if (M.minOn && (d.minSpend === '' || d.minSpend == null)) e.minSpend = '請填最低消費金額，或取消「最低消費」標籤';
+    else if (M.minOn && !(+d.minSpend >= 1 && Number.isInteger(+d.minSpend))) e.minSpend = '請填 1 以上的整數';
     if (!d.from || !d.to) e.date = '請選開始和結束日期';
     else if (d.to < d.from) e.date = '結束日期要在開始日期之後';
     else if (d.to < today()) e.date = '結束日期已經過了';
@@ -304,15 +306,15 @@ function mFormCond() {
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
-      <div class="field"><label for="f-min">最低消費（選填）</label>${ntd('f-min', 'd:minSpend', d.minSpend, '不限就留空', inv('minSpend'))}${ferr('minSpend')}</div>
-      <div class="field"><span class="label">其他條件（可複選）</span>
-      <div class="pills" role="group" aria-label="其他條件">${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+      <div class="field">
+      <div class="pills" role="group" aria-label="使用條件"><button type="button" class="pill" data-act="dMin" aria-pressed="${M.minOn}" aria-controls="min-field">最低消費</button>${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
         ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
+      ${M.minOn ? `<div class="field" id="min-field"><label for="f-min">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '例如 1000', inv('minSpend'))}${ferr('minSpend')}</div>` : ''}
       <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂條件，例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
         ${d.limit != null ? `<div class="row"><input id="f-limit" class="input" style="width:96px" type="number" inputmode="numeric" min="1" data-mbind="d:limit" value="${esc(d.limit)}" placeholder="500" aria-label="限量份數" ${inv('limit')}><span>份</span></div>` : ''}
-      </div>${ferr('limit')}`)}
+      </div>${ferr('limit')}`, '可複選')}
     ${sec('備註', `<textarea id="f-note" class="textarea" data-mbind="d:note" maxlength="100" placeholder="例如：限平日晚餐" aria-label="備註">${esc(d.note)}</textarea><span class="counter" id="note-count">${d.note.length} / 100</span>`, '選填')}
     ${formFoot('<button type="button" class="btn" data-act="toStep" data-id="3">下一步：預覽</button>')}
   </div>`;
@@ -648,6 +650,7 @@ const M_ACT = {
     const v = M.customCond.trim(); if (!v) { mEl().querySelector('[data-mbind="d:custom"]').focus(); return; }
     if (!M.draft.conds.includes(v)) M.draft.conds.push(v); M.customCond = ''; M.dirty = true; renderM();
   },
+  dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
   dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
   formExit: () => { if (M.dirty) { M.sheet = { k: 'exit' }; renderM(); } else mBack(); },
