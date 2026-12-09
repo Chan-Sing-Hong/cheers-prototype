@@ -19,7 +19,7 @@ const MY = 'hiwa'; // 示範商家：和牛涮
 const TYPES = [['生日', '🎂'], ['聖誕', '🎄'], ['跨年', '🎆'], ['紀念日', '💍'], ['家庭聚餐', '👨‍👩‍👧']];
 const typeIcon = (t) => (TYPES.find((x) => x[0] === t) || ['', '🎉'])[1];
 const TARGETS = ['壽星', '所有人', '情侶', '家庭'];
-const COND_PRESETS = ['需身分驗證', '限內用', '需提前預約']; // 「多人同行」另外處理，可以調人數
+const COND_PRESETS = ['限內用', '需提前預約']; // 「多人同行」「需身分驗證」另外處理，可以再細選
 const CATS = ['鍋物', '燒肉', '日式料理', '義式料理', '咖啡・甜點', '小吃', '其他'];
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const METRICS = [
@@ -33,7 +33,7 @@ function blankStats(months = [0, 0, 0, 0, 0, 0]) {
   return { today: { view: 0, fav: 0, claim: 0 }, yday: { view: 0, fav: 0, claim: 0, redeem: 0 }, months };
 }
 function D(o) {
-  return Object.assign({ conds: [], worth: '', minSpend: '', notify: true, limit: null, left: null, mode: '送', gift: '', note: '', reason: '', submittedAt: null, target: '所有人', base: blankStats() }, o);
+  return Object.assign({ conds: [], worth: '', minSpend: '', minPer: 'total', notify: true, limit: null, left: null, mode: '送', gift: '', note: '', reason: '', submittedAt: null, target: '所有人', base: blankStats() }, o);
 }
 
 function seed() {
@@ -123,7 +123,7 @@ const giftIco = (d) => (d.mode === '送' ? '🎁' : '🏷');
 const worthOf = (d) => +d.worth || (d.mode === '減免' ? +((String(d.gift).match(/折\s*(\d+)\s*元/) || [])[1] || 0) : 0);
 const valueOf = (d) => (worthOf(d) ? `${d.mode === '送' ? '贈品約' : '可省'} NT$${worthOf(d)}` : '');
 // 最低消費：條件文字裡已經寫了「滿 NT$…」就不重複加
-const allConds = (d) => [...(+d.minSpend > 0 && !d.conds.some((c) => /滿\s*NT\$/.test(c)) ? [`消費滿 NT$ ${d.minSpend}`] : []), ...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
+const allConds = (d) => [...(+d.minSpend > 0 && !d.conds.some((c) => /滿\s*NT\$/.test(c)) ? [`${d.minPer === 'person' ? '每人' : ''}消費滿 NT$ ${d.minSpend}`] : []), ...d.conds, ...(d.limit ? [`限量 ${d.limit} 份，送完為止`] : [])];
 
 function log(type, dealId) { S.events.push({ type, dealId, at: Date.now() }); }
 

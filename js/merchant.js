@@ -218,6 +218,7 @@ function openForm(id, copy) {
     if (copy) Object.assign(M.draft, { id: uid('d'), status: 'draft', from: '', to: '', reason: '', submittedAt: null, base: blankStats(), left: null });
   } else M.draft = D({ id: uid('d'), store: MY, title: '', type: '', from: today(), to: '', status: 'draft' });
   M.draft.limit = M.draft.limit == null ? null : String(M.draft.limit);
+  M.draft.conds = M.draft.conds.map((c) => (c === '需身分驗證' ? `需身分驗證（${ID_WHO[0]}）` : c)); // 舊資料沒寫誰要驗證，預設壽星本人
   M.autoTitle = isAutoTitle(M.draft.title); // 名稱是否為系統帶入的「某某優惠」（商家自己取的名稱不覆蓋）
   M.errors = {}; M.dirty = !!copy; M.customCond = '';
   M.minOn = +M.draft.minSpend > 0; // 最低消費標籤：有金額就預設展開
@@ -301,10 +302,20 @@ function setGroup(n) {
   M.dirty = true; renderM();
 }
 
+// 需身分驗證：存成「需身分驗證（壽星本人／所有人）」條件
+const ID_RE = /^需身分驗證/; const ID_WHO = ['壽星本人', '所有人'];
+const idOf = (d) => { const c = d.conds.find((x) => ID_RE.test(x)); return c ? (ID_WHO.find((w) => c.includes(w)) || ID_WHO[0]) : ''; };
+function setId(w) {
+  const c = M.draft.conds; const t = `需身分驗證（${w}）`;
+  M.draft.conds = !w ? c.filter((x) => !ID_RE.test(x)) : c.some((x) => ID_RE.test(x)) ? c.map((x) => (ID_RE.test(x) ? t : x)) : [...c.filter((x) => GROUP_RE.test(x)), t, ...c.filter((x) => !GROUP_RE.test(x))];
+  M.dirty = true; renderM();
+}
+
 /* STEP 02 設定優惠條件：內容・期間・條件・備註 */
 function mFormCond() {
   const d = M.draft;
-  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c) && !GROUP_RE.test(c));
+  const custom = d.conds.filter((c) => !COND_PRESETS.includes(c) && !GROUP_RE.test(c) && !ID_RE.test(c));
+  const idw = idOf(d);
   const g = groupOf(d);
   return `<div class="page form-page">
     ${formHead(2)}
@@ -317,11 +328,15 @@ function mFormCond() {
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${inv('date')}></label><label><span class="cap">結束</span><input type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${inv('date')}></label></div>${ferr('date')}</div>`)}
     ${sec('使用條件', `
       <div class="field">
-      <div class="pills" role="group" aria-label="使用條件"><button type="button" class="pill" data-act="dMin" aria-pressed="${M.minOn}" aria-controls="min-field">最低消費</button><button type="button" class="pill" data-act="dGroup" aria-pressed="${!!g}" aria-controls="group-field">多人同行</button>${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
+      <div class="pills" role="group" aria-label="使用條件"><button type="button" class="pill" data-act="dMin" aria-pressed="${M.minOn}" aria-controls="min-field">最低消費</button><button type="button" class="pill" data-act="dGroup" aria-pressed="${!!g}" aria-controls="group-field">多人同行</button><button type="button" class="pill" data-act="dId" aria-pressed="${!!idw}" aria-controls="id-field">需身分驗證</button>${COND_PRESETS.map((c) => `<button type="button" class="pill" data-act="dCond" data-id="${esc(c)}" aria-pressed="${d.conds.includes(c)}">${esc(c)}</button>`).join('')}
         ${custom.map((c) => `<button type="button" class="pill wide" data-act="dCond" data-id="${esc(c)}" aria-pressed="true" aria-label="移除條件 ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
-      ${M.minOn ? `<div class="field" id="min-field"><label for="f-min">最低消費金額</label>${ntd('f-min', 'd:minSpend', d.minSpend, '例如 1000', inv('minSpend'))}${ferr('minSpend')}</div>` : ''}
+      ${M.minOn ? `<div class="field" id="min-field"><span class="label">最低消費</span>
+        <div class="seg" role="group" aria-label="最低消費計算方式"><button type="button" data-act="dMinPer" data-id="total" aria-pressed="${d.minPer !== 'person'}">總金額</button><button type="button" data-act="dMinPer" data-id="person" aria-pressed="${d.minPer === 'person'}">每人</button></div>
+        <label for="f-min" class="sr-only">${d.minPer === 'person' ? '每人最低消費金額' : '最低消費總金額'}</label>${ntd('f-min', 'd:minSpend', d.minSpend, d.minPer === 'person' ? '例如 500' : '例如 1000', inv('minSpend'))}${ferr('minSpend')}</div>` : ''}
       ${g ? `<div class="field" id="group-field"><span class="label" id="group-l">同行人數</span>
         <div class="num-step" role="group" aria-labelledby="group-l"><button type="button" data-act="dGroupN" data-id="-1" aria-label="減少 1 人" ${g <= GROUP_MIN ? 'disabled' : ''}>−</button><b aria-live="polite">${g} 人</b><button type="button" data-act="dGroupN" data-id="1" aria-label="增加 1 人" ${g >= GROUP_MAX ? 'disabled' : ''}>＋</button></div></div>` : ''}
+      ${idw ? `<div class="field" id="id-field"><span class="label">誰要出示證件</span>
+        <div class="seg" role="group" aria-label="誰要出示證件">${ID_WHO.map((w) => `<button type="button" data-act="dIdWho" data-id="${w}" aria-pressed="${idw === w}">${w}</button>`).join('')}</div></div>` : ''}
       <div class="row"><input class="input grow" data-mbind="d:custom" value="${esc(M.customCond)}" maxlength="20" placeholder="自訂條件，例如：不可併用" aria-label="自訂條件"><button type="button" class="btn small secondary" data-act="addCond">＋ 加入</button></div></div>
       <div class="limit-row">
         <label class="check"><input type="checkbox" data-act="dLimit" ${d.limit != null ? 'checked' : ''}>限量，送完為止</label>
@@ -664,6 +679,9 @@ const M_ACT = {
   },
   dGroup: () => { const had = groupOf(M.draft); setGroup(had ? 0 : GROUP_MIN); if (!had) mEl().querySelector('[data-act="dGroupN"][data-id="1"]').focus(); },
   dGroupN: (id) => { setGroup(Math.min(GROUP_MAX, Math.max(GROUP_MIN, groupOf(M.draft) + +id))); mEl().querySelector(`[data-act="dGroupN"][data-id="${id}"]`)?.focus(); },
+  dMinPer: (id) => { M.draft.minPer = id; M.dirty = true; renderM(); mEl().querySelector('#f-min').focus(); },
+  dId: () => { const had = idOf(M.draft); setId(had ? '' : ID_WHO[0]); if (!had) mEl().querySelector('[data-act="dIdWho"][aria-pressed="true"]').focus(); },
+  dIdWho: (id) => { setId(id); mEl().querySelector(`[data-act="dIdWho"][data-id="${id}"]`).focus(); },
   dMin: () => { M.minOn = !M.minOn; if (!M.minOn) M.draft.minSpend = ''; delete M.errors.minSpend; M.dirty = true; renderM(); if (M.minOn) mEl().querySelector('#f-min').focus(); },
   dLimit: () => { M.draft.limit = M.draft.limit == null ? '' : null; delete M.errors.limit; M.dirty = true; renderM(); if (M.draft.limit === '') mEl().querySelector('#f-limit').focus(); },
   focusField: (id) => { const el = mEl().querySelector('#' + id); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },

@@ -69,7 +69,7 @@ function bottomLine(d) {
   const span = (new Date(d.to) - new Date(d.from)) / DAY;
   if (span <= 45) return `${md(d.from)}–${md(d.to)} 有效`;
   const ms = minSpendOf(d);
-  const bits = [ms ? `需滿 NT$${ms}` : '', d.conds.some((c) => c.includes('內用')) ? '限內用' : '', d.conds.find((c) => /人同行/.test(c)) || ''].filter(Boolean);
+  const bits = [ms ? `${d.minSpend && d.minPer === 'person' ? '每人' : '需'}滿 NT$${ms}` : '', d.conds.some((c) => c.includes('內用')) ? '限內用' : '', d.conds.find((c) => /人同行/.test(c)) || ''].filter(Boolean);
   return bits.length ? bits.join('・') : `到 ${md(d.to)} 有效`;
 }
 function vis(d) {
