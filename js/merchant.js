@@ -267,7 +267,7 @@ function formHead(cur) {
   const left = cur === 1 ? '<button type="button" class="link" data-act="formExit">✕ 離開</button>' : backBtn('‹ 上一步');
   return `${topnav(left, dealOf(d.id) && dealOf(d.id).status !== 'draft' ? '修改優惠' : '新增優惠', isLiveEdit() || cur === 3 ? undefined : '<button type="button" class="link" data-act="saveDraft">儲存草稿</button>')}
     ${stepper(cur)}
-    ${cur === 1 && isLiveEdit() ? '<div class="tip">這個優惠正在上架中，儲存後消費者端會立刻更新；已領取的優惠碼仍然有效。</div>' : ''}
+    ${cur === 3 && isLiveEdit() ? '<div class="tip">這個優惠正在上架中，儲存後消費者端會立刻更新；已領取的優惠碼仍然有效。</div>' : ''}
     ${errs.length ? `<div class="errbox" role="alert" tabindex="-1"><div class="t">有 ${errs.length} 個地方要修改</div>${errs.map(([k, v]) => `<button type="button" class="link" data-act="focusField" data-id="${FIELD_ID[k]}" style="display:block;min-height:44px">• ${esc(v)}</button>`).join('')}</div>` : ''}`;
 }
 
@@ -328,7 +328,7 @@ function mFormCond() {
     ${sec('優惠內容', `
       <div class="seg" role="group" aria-label="優惠方式"><button type="button" data-act="dMode" data-id="送" aria-pressed="${d.mode === '送'}">送東西</button><button type="button" data-act="dMode" data-id="減免" aria-pressed="${d.mode === '減免'}">折扣・減免</button></div>
       <div class="field"><label for="f-gift">${d.mode === '送' ? '要送什麼' : '減免內容'}</label><input id="f-gift" class="input" data-mbind="d:gift" value="${esc(d.gift)}" maxlength="30" placeholder="${d.mode === '送' ? '例如：手工甜點一份' : '例如：聖誕雙人套餐折 300 元'}" ${inv('gift')}>${ferr('gift')}</div>
-      <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><label for="f-worth">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '例如 150' : '例如 300')}<span class="help">會顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」標籤，方便客人比較。</span></div>
+      <div class="field" id="worth-field" ${giftSaving(d) ? 'hidden' : ''}><div class="row between"><label for="f-worth" class="label">${d.mode === '送' ? '贈品價值（選填）' : '可省金額（選填）'}</label><span class="help" id="worth-help">顯示成「${d.mode === '送' ? '贈品約' : '可省'} NT$…」</span></div>${ntd('f-worth', 'd:worth', d.worth || '', d.mode === '送' ? '例如 150' : '例如 300', 'aria-describedby="worth-help"')}</div>
       <span class="help" id="worth-auto" ${giftSaving(d) ? '' : 'hidden'}>${worthHint(d)}</span>`)}
     ${sec('使用期間', `<div class="field">
         <div class="dates"><label><span class="cap">開始</span><input id="f-from" type="date" class="input" data-mbind="d:from" value="${d.from}" ${M.dateBad !== 'to' ? inv('date') : ''}></label><label><span class="cap">結束</span><input id="f-to" type="date" class="input" data-mbind="d:to" value="${d.to}" min="${d.from}" ${M.dateBad !== 'from' ? inv('date') : ''}></label></div>${ferr('date')}</div>`)}
@@ -372,10 +372,8 @@ function mPreview() {
         ${d.note ? `<span class="cap">備註：${esc(d.note)}</span>` : ''}
       </div>
     </div>
-    ${sec('提醒設定', `<label class="check"><input type="checkbox" data-act="dNotify" ${d.notify !== false ? 'checked' : ''}>發布後通知關注者</label>
-      <span class="help">${fans} 位關注「${esc(myStore().name)}」的客人會收到「新優惠」推播。${isLiveEdit() ? '修改上架中的優惠時，只有勾選才會再通知一次。' : ''}</span>`)}
     <p class="cap demo-note">示範模式：發布後立即通過審核並上架，消費者端馬上看得到。</p>
-    ${formFoot(`<div class="two-btn">${isLiveEdit() ? '<button type="button" class="btn secondary" data-act="back">返回修改</button>' : '<button type="button" class="btn secondary" data-act="saveDraft">儲存草稿</button>'}<button type="button" class="btn" data-act="submitDeal">${isLiveEdit() ? '儲存並更新' : '確認發布'}</button></div>`)}
+    ${formFoot(`<label class="check foot-check"><input type="checkbox" data-act="dNotify" ${d.notify !== false ? 'checked' : ''}>${isLiveEdit() ? `再通知 ${fans} 位關注者` : `發布後通知 ${fans} 位關注者`}</label><div class="two-btn">${isLiveEdit() ? '<button type="button" class="btn secondary" data-act="back">返回修改</button>' : '<button type="button" class="btn secondary" data-act="saveDraft">儲存草稿</button>'}<button type="button" class="btn" data-act="submitDeal">${isLiveEdit() ? '儲存並更新' : '確認發布'}</button></div>`)}
   </div>`;
 }
 
@@ -488,12 +486,12 @@ function mMe() {
   const s = myStore();
   const row = (k, v) => `<div style="align-items:flex-start"><span class="cap" style="flex-shrink:0;width:64px">${k}</span><span style="flex:1;text-align:right">${v}</span></div>`;
   return `<div>${cover(s)}</div><div class="page">
-    <div class="row between"><h1 class="h1">我的店家</h1><button type="button" class="btn small secondary" data-act="editStore">✎ 編輯</button></div>
+    <div class="row between"><h1 class="h1">我的店家</h1><div class="row"><button type="button" class="btn small secondary" data-act="editStore">✎ 編輯</button><button type="button" class="btn small secondary" data-act="sheet" data-id="account" aria-label="更多：切換身份、登出" style="padding:0 12px">⋯</button></div></div>
     <div class="list">
       ${row('店名', esc(s.name))}${row('類別', esc(s.cat))}${row('地址', esc(s.address))}${row('電話', esc(s.phone))}
       ${row('營業時間', hoursHtml(s.hours))}${row('招牌菜', esc((s.signature || []).join('、')) || '—')}${row('介紹', esc(s.intro) || '—')}
     </div>
-    <div class="two-btn"><button type="button" class="btn secondary" data-act="switchRole">切換身份</button><button type="button" class="btn secondary" data-act="logout">登出</button></div>
+
   </div>`;
 }
 
@@ -584,6 +582,9 @@ function sheetRender() {
     return sheetHtml('修改照片上的大字', `<div class="field"><label for="f-short">大字（最多 4 字）</label><input id="f-short" class="input" data-mbind="d:short" value="${esc(d.short || '')}" maxlength="4" placeholder="${esc(autoShort(d))}"></div>
       <div class="actions two-btn"><button type="button" class="btn secondary" data-act="shortAuto">改回自動</button><button type="button" class="btn" data-act="closeSheet">完成</button></div>`,
     `沒填會自動顯示「${esc(autoShort(d))}」。`);
+  }
+  if (sh.k === 'account') {
+    return sheetHtml('帳號', `<div class="stack"><button type="button" class="btn secondary" data-act="switchRole">切換身份</button><button type="button" class="btn secondary" data-act="logout">登出</button><button type="button" class="link" data-act="closeSheet" style="align-self:center">取消</button></div>`);
   }
   if (sh.k === 'end') {
     const d = dealOf(sh.id);
